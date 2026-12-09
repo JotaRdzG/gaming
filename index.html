@@ -125,6 +125,46 @@
   .offline .btn.sec { background: rgba(255,255,255,.14); color: #fff; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
+  /* Portada de presentación */
+  .inicio { padding: 28px 0 8px; }
+  .portada {
+    position: relative; overflow: hidden; border-radius: 22px;
+    padding: clamp(28px, 6vw, 64px); border: 1px solid var(--panel-2);
+    background:
+      radial-gradient(circle at 15% 10%, rgba(145,70,255,.35), transparent 55%),
+      radial-gradient(circle at 90% 90%, rgba(185,138,255,.18), transparent 50%),
+      var(--panel);
+  }
+  :root[data-theme="light"] .portada {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(124,58,237,.18), transparent 55%),
+      radial-gradient(circle at 90% 90%, rgba(124,58,237,.10), transparent 50%),
+      var(--panel);
+  }
+  .etiqueta {
+    display: inline-block; font-size: .8rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; padding: 6px 14px; border-radius: 999px;
+    background: var(--panel-2); color: var(--accent-2);
+  }
+  .portada h1 {
+    font-size: clamp(2.6rem, 9vw, 5rem); line-height: 1.05; margin: 16px 0 8px;
+    color: var(--accent-2);
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .portada .frase { font-size: clamp(1.1rem, 3vw, 1.5rem); font-weight: 600; margin: 0 0 12px; }
+  .portada .texto { color: var(--muted); max-width: 640px; margin: 0; font-size: 1.02rem; }
+  .mis-juegos { margin: 40px 0 14px; font-size: 1.3rem; }
+  .gustos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .gusto {
+    background: var(--panel); border: 1px solid var(--panel-2); border-radius: var(--radius);
+    padding: 18px; transition: transform .15s, border-color .15s;
+  }
+  .gusto:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .gusto .icono { font-size: 2rem; line-height: 1; margin-bottom: 8px; }
+  .gusto h3 { margin: 0 0 6px; font-size: 1.1rem; }
+  .gusto p { margin: 0; color: var(--muted); font-size: .92rem; }
+
   /* Estadísticas */
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
   .stat { background: var(--panel); border-radius: var(--radius); padding: 14px; text-align: center; }
@@ -193,6 +233,7 @@
   <div class="wrap">
     <span class="brand" id="marca">JotaRdzG</span>
     <a class="item" href="#inicio">Inicio</a>
+    <a class="item" href="#directo">Directo</a>
     <a class="item" href="#juegos">Juegos</a>
     <a class="item" href="#enlaces">Enlaces</a>
     <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
@@ -201,9 +242,21 @@
 
 <main class="wrap">
 
-  <section id="inicio" class="hero">
-    <h1 id="titulo">JotaRdzG</h1>
-    <p class="sub" id="frase"></p>
+  <section id="inicio" class="inicio">
+    <div class="portada">
+      <span class="etiqueta" id="p-etiqueta"></span>
+      <h1 id="p-titulo"></h1>
+      <p class="frase" id="p-frase"></p>
+      <p class="texto" id="p-texto"></p>
+      <div class="row" id="p-botones"></div>
+      <h2 class="mis-juegos">Mis juegos</h2>
+      <div class="gustos" id="p-gustos"></div>
+    </div>
+  </section>
+
+  <section id="directo" class="hero">
+    <h2>En directo</h2>
+    <p class="sub">Si estoy emitiendo, me verás aquí.</p>
     <div class="player" id="player">
       <div id="twitch-embed"></div>
       <div class="offline" id="offline">
@@ -244,7 +297,7 @@
 
 </main>
 
-<footer>© <span id="anio"></span> · Web estática en GitHub Pages</footer>
+<footer>JotaRdzG</footer>
 
 <dialog id="detalle"><div class="dlg" id="detalle-contenido"></div></dialog>
 
@@ -254,7 +307,17 @@
    ========================================================= */
 const CONFIG = {
   nombre: "JotaRdzG",
-  frase: "Directos, partidas y mi biblioteca de juegos.",
+  // Texto de la portada (lo primero que ve la gente)
+  portada: {
+    etiqueta: "Streamer de Twitch",
+    frase: "Fortnite, directos y buen rollo con la comunidad.",
+    texto: "Bienvenido a mi rincón de internet. Aquí encontrarás dónde verme en directo, los juegos que he jugado y los vídeos de cada uno. Pasa, siéntate y ponte cómodo.",
+    gustos: [
+      { icono: "🎯", titulo: "Fortnite", texto: "Mi juego estrella en los directos: partidas, risas y mucha competición con el chat.", etiqueta: "En directo" },
+      { icono: "⚽", titulo: "SP Football Life 27", texto: "Me gusta cuidar cada detalle de mi Liga Máster: plantilla, táctica y fichajes.", etiqueta: "Liga Máster" },
+      { icono: "🎮", titulo: "Y mucho más", texto: "La biblioteca de más abajo recoge todo lo que juego, con enlaces a los vídeos de cada juego.", etiqueta: "Biblioteca" }
+    ]
+  },
 
   // Tu usuario de Twitch (el que aparece en twitch.tv/TU_USUARIO)
   canalTwitch: "JotaRdzG",
@@ -411,12 +474,32 @@ function cargarTwitch(canal) {
   document.head.append(s);
 }
 
+function pintarSobre() {
+  const p = CONFIG.portada;
+  $("p-etiqueta").textContent = p.etiqueta;
+  $("p-titulo").textContent = CONFIG.nombre;
+  $("p-frase").textContent = p.frase;
+  $("p-texto").textContent = p.texto;
+
+  const g = $("p-gustos"); g.replaceChildren();
+  p.gustos.forEach(x => g.append(el("div", { class: "gusto" }, [
+    el("div", { class: "icono", text: x.icono }),
+    el("h3", { text: x.titulo }),
+    el("p", { text: x.texto }),
+    x.etiqueta ? el("span", { class: "badge", text: x.etiqueta }) : ""
+  ])));
+
+  $("p-botones").append(
+    el("a", { class: "btn", href: "#directo", text: "Ver el directo" }),
+    el("a", { class: "btn sec", href: "#juegos", text: "Biblioteca de juegos" }),
+    el("a", { class: "btn sec", href: "https://www.twitch.tv/" + encodeURIComponent(CONFIG.canalTwitch), target: "_blank", rel: "noopener", text: "Seguirme en Twitch" })
+  );
+}
+
 function pintarPortada() {
   document.title = CONFIG.nombre;
   $("marca").textContent = CONFIG.nombre;
-  $("titulo").textContent = CONFIG.nombre;
-  $("frase").textContent = CONFIG.frase;
-  $("anio").textContent = new Date().getFullYear();
+  pintarSobre();
 
   const canal = CONFIG.canalTwitch;
   const urlTwitch = "https://www.twitch.tv/" + encodeURIComponent(canal);
