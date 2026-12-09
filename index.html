@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gaming</title>
+<meta name="description" content="Directos, partidas y biblioteca de juegos.">
+<style>
+  :root {
+    --bg: #0e0e14;
+    --panel: #181824;
+    --panel-2: #20202f;
+    --text: #ececf4;
+    --muted: #9a9ab0;
+    --accent: #9146ff;
+    --accent-2: #b98aff;
+    --ok: #3ecf8e;
+    --warn: #f5a524;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  a { color: var(--accent-2); }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+  /* Menú */
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(14,14,20,.9);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--panel-2);
+  }
+  nav .wrap { display: flex; align-items: center; gap: 20px; height: 56px; overflow-x: auto; }
+  nav .brand { font-weight: 800; white-space: nowrap; }
+  nav a.item { color: var(--muted); text-decoration: none; white-space: nowrap; font-size: .95rem; }
+  nav a.item:hover { color: var(--text); }
+
+  section { padding: 40px 0; }
+  h1, h2 { margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+
+  /* Portada */
+  .hero { padding-top: 32px; }
+  .hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+  .player {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    background: #000; border-radius: var(--radius); overflow: hidden;
+    border: 1px solid var(--panel-2);
+  }
+  .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .player .vacio {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    color: var(--muted); text-align: center; padding: 20px;
+  }
+
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 999px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    border: 0; cursor: pointer; font-size: .95rem;
+  }
+  .btn:hover { filter: brightness(1.1); }
+  .btn.sec { background: var(--panel-2); color: var(--text); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+  /* Estadísticas */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat { background: var(--panel); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .stat b { display: block; font-size: 1.6rem; color: var(--accent-2); }
+  .stat span { color: var(--muted); font-size: .85rem; }
+
+  /* Filtros */
+  .filtros { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .filtros input, .filtros select {
+    background: var(--panel); color: var(--text); border: 1px solid var(--panel-2);
+    border-radius: 10px; padding: 10px 12px; font-size: .95rem;
+  }
+  .filtros input { flex: 1 1 200px; }
+
+  /* Tarjetas */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--panel); border-radius: var(--radius); overflow: hidden;
+    cursor: pointer; border: 1px solid transparent; transition: transform .15s, border-color .15s;
+    text-align: left; color: inherit; padding: 0; font: inherit;
+  }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
+  .cover {
+    aspect-ratio: 3 / 4; background: linear-gradient(135deg, #2b2050, #12121c);
+    display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: var(--accent-2);
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .info { padding: 10px 12px 12px; }
+  .info h3 { margin: 0 0 4px; font-size: 1rem; }
+  .meta { color: var(--muted); font-size: .8rem; }
+  .badge {
+    display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px;
+    background: var(--panel-2); margin-top: 6px;
+  }
+  .badge.jugando { color: var(--warn); }
+  .badge.terminado { color: var(--ok); }
+  .vacio-lista { color: var(--muted); padding: 30px 0; text-align: center; }
+  .aviso {
+    background: #2a2210; color: var(--warn); border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 16px; font-size: .9rem;
+  }
+
+  /* Ventana de detalle */
+  dialog {
+    background: var(--panel); color: var(--text); border: 1px solid var(--panel-2);
+    border-radius: var(--radius); padding: 0; width: min(720px, 94vw); max-height: 90vh;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.7); }
+  .dlg { padding: 20px; overflow-y: auto; max-height: 90vh; }
+  .dlg h3 { margin: 0 0 6px; font-size: 1.4rem; }
+  .cerrar { float: right; }
+  .video-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--panel-2); border-radius: 10px; padding: 8px 12px; margin-top: 8px;
+  }
+  .video-item span { overflow-wrap: anywhere; }
+  .embed { aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #000; }
+  .embed iframe { width: 100%; height: 100%; border: 0; }
+
+  /* Horario */
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--panel-2); }
+  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
+  tr:last-child td { border-bottom: 0; }
+
+  footer { padding: 30px 0 50px; color: var(--muted); text-align: center; font-size: .85rem; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand" id="marca">Gaming</span>
+    <a class="item" href="#inicio">Inicio</a>
+    <a class="item" href="#juegos">Juegos</a>
+    <a class="item" href="#horario">Horario</a>
+    <a class="item" href="#enlaces">Enlaces</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="inicio" class="hero">
+    <h1 id="titulo">Gaming</h1>
+    <p class="sub" id="frase"></p>
+    <div class="player" id="player"></div>
+    <div class="row" id="botones"></div>
+  </section>
+
+  <section id="juegos">
+    <h2>Biblioteca de juegos</h2>
+    <p class="sub">Pulsa un juego para ver sus vídeos.</p>
+    <div id="aviso-demo"></div>
+    <div class="stats" id="stats"></div>
+    <div class="filtros">
+      <input type="search" id="buscar" placeholder="Buscar juego…" aria-label="Buscar juego">
+      <select id="f-plataforma" aria-label="Plataforma"><option value="">Todas las plataformas</option></select>
+      <select id="f-estado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      <select id="orden" aria-label="Ordenar">
+        <option value="titulo">Ordenar: A-Z</option>
+        <option value="reciente">Ordenar: más recientes</option>
+        <option value="nota">Ordenar: mejor nota</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="horario">
+    <h2>Horario de directos</h2>
+    <p class="sub">Horario orientativo (hora de España).</p>
+    <div id="tabla-horario"></div>
+  </section>
+
+  <section id="enlaces">
+    <h2>Enlaces</h2>
+    <div class="row" id="lista-enlaces"></div>
+  </section>
+
+</main>
+
+<footer>© <span id="anio"></span> · Web estática en GitHub Pages</footer>
+
+<dialog id="detalle"><div class="dlg" id="detalle-contenido"></div></dialog>
+
+<script>
+/* =========================================================
+   CONFIGURACIÓN: es lo único que tienes que editar
+   ========================================================= */
+const CONFIG = {
+  nombre: "Gaming",
+  frase: "Directos, partidas y mi biblioteca de juegos.",
+
+  // Tu usuario de Twitch (el que aparece en twitch.tv/TU_USUARIO)
+  canalTwitch: "TU_CANAL_DE_TWITCH",
+
+  // URL del CSV publicado de tu hoja de Google (ver instrucciones).
+  // Si lo dejas vacío, se muestran juegos de ejemplo.
+  sheetCsvUrl: "",
+
+  // Opcional: CSV publicado de una segunda pestaña con el horario
+  // (columnas: dia, hora, juego). Si está vacío, se usa la lista de abajo.
+  horarioCsvUrl: "",
+  horario: [
+    { dia: "Lunes",  hora: "20:00", juego: "Fortnite" },
+    { dia: "Miércoles", hora: "20:00", juego: "Fortnite" },
+    { dia: "Viernes", hora: "21:00", juego: "Juego a elegir por el chat" }
+  ],
+
+  enlaces: [
+    { texto: "Twitch",  url: "https://twitch.tv/TU_CANAL_DE_TWITCH" },
+    { texto: "YouTube", url: "https://youtube.com/@TU_CANAL" },
+    { texto: "Discord", url: "https://discord.gg/TU_INVITACION" }
+  ]
+};
+
+/* Juegos de ejemplo (solo se usan si sheetCsvUrl está vacío) */
+const DEMO = [
+  { titulo: "Fortnite", plataforma: "PC", estado: "Jugando", nota: "8", fecha: "2026-11-20", horas: "300", etiquetas: "Battle Royale", portada: "", videos: "Ejemplo de vídeo|https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+  { titulo: "Juego de ejemplo", plataforma: "PC", estado: "Terminado", nota: "9", fecha: "2026-10-05", horas: "25", etiquetas: "Aventura", portada: "", videos: "" },
+  { titulo: "Otro juego", plataforma: "PS5", estado: "Pendiente", nota: "", fecha: "", horas: "", etiquetas: "", portada: "", videos: "" }
+];
+
+/* =========================================================
+   CÓDIGO
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const host = location.hostname;
+let juegos = [];
+
+function el(tag, props = {}, children = []) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "text") n.textContent = v;
+    else if (k === "class") n.className = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  [].concat(children).forEach(c => n.append(c));
+  return n;
+}
+
+function safeUrl(u) {
+  try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:"; }
+  catch (e) { return false; }
+}
+
+/* --- CSV --- */
+function parseCSV(text) {
+  const rows = []; let row = [], cur = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cur); cur = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cur); cur = ""; rows.push(row); row = [];
+    } else cur += c;
+  }
+  if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+function toObjects(rows) {
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  return rows.slice(1).map(r => {
+    const o = {};
+    head.forEach((h, i) => o[h] = (r[i] || "").trim());
+    return o;
+  });
+}
+async function cargarCSV(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return toObjects(parseCSV(await res.text()));
+}
+
+/* --- Vídeos --- */
+function parseVideos(s) {
+  return (s || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean).map(x => {
+    const p = x.split("|");
+    const url = (p.length > 1 ? p[p.length - 1] : p[0]).trim();
+    const titulo = p.length > 1 ? p.slice(0, -1).join("|").trim() : url;
+    return { titulo, url };
+  }).filter(v => safeUrl(v.url));
+}
+function embedSrc(url) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.replace(/^www\./, "");
+    if (h === "youtube.com" || h === "m.youtube.com") {
+      const v = u.searchParams.get("v");
+      if (u.pathname === "/watch" && v) return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v);
+      const m = u.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/);
+      if (m) return "https://www.youtube-nocookie.com/embed/" + m[2];
+    }
+    if (h === "youtu.be") return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(u.pathname.slice(1));
+    if (h === "twitch.tv" || h === "m.twitch.tv") {
+      const m = u.pathname.match(/^\/videos\/(\d+)/);
+      if (m) return "https://player.twitch.tv/?video=v" + m[1] + "&parent=" + host + "&autoplay=false";
+      const c = u.pathname.match(/^\/[^/]+\/clip\/([\w-]+)/);
+      if (c) return "https://clips.twitch.tv/embed?clip=" + c[1] + "&parent=" + host + "&autoplay=false";
+    }
+  } catch (e) {}
+  return null;
+}
+
+/* --- Portada --- */
+function pintarPortada() {
+  document.title = CONFIG.nombre;
+  $("marca").textContent = CONFIG.nombre;
+  $("titulo").textContent = CONFIG.nombre;
+  $("frase").textContent = CONFIG.frase;
+  $("anio").textContent = new Date().getFullYear();
+
+  const p = $("player");
+  if (CONFIG.canalTwitch && CONFIG.canalTwitch !== "TU_CANAL_DE_TWITCH") {
+    p.append(el("iframe", {
+      src: "https://player.twitch.tv/?channel=" + encodeURIComponent(CONFIG.canalTwitch) + "&parent=" + host + "&muted=true",
+      allowfullscreen: "true",
+      title: "Directo de Twitch"
+    }));
+    $("botones").append(
+      el("a", { class: "btn", href: "https://twitch.tv/" + encodeURIComponent(CONFIG.canalTwitch), target: "_blank", rel: "noopener", text: "Ver en Twitch" }),
+      el("a", { class: "btn sec", href: "#juegos", text: "Ver biblioteca" })
+    );
+  } else {
+    p.append(el("div", { class: "vacio", text: "Aquí aparecerá tu directo de Twitch. Configura canalTwitch en index.html." }));
+    $("botones").append(el("a", { class: "btn", href: "#juegos", text: "Ver biblioteca" }));
+  }
+}
+
+/* --- Biblioteca --- */
+function claseEstado(e) { return (e || "").toLowerCase().replace(/[^a-z]/g, ""); }
+
+function opciones(select, valores) {
+  [...new Set(valores.filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")).forEach(v => {
+    select.append(el("option", { value: v, text: v }));
+  });
+}
+
+function pintarStats() {
+  const totalVideos = juegos.reduce((n, g) => n + parseVideos(g.videos).length, 0);
+  const datos = [
+    [juegos.length, "Juegos"],
+    [juegos.filter(g => claseEstado(g.estado) === "terminado").length, "Terminados"],
+    [juegos.filter(g => claseEstado(g.estado) === "jugando").length, "Jugando"],
+    [totalVideos, "Vídeos"]
+  ];
+  const s = $("stats"); s.replaceChildren();
+  datos.forEach(([n, t]) => s.append(el("div", { class: "stat" }, [el("b", { text: String(n) }), el("span", { text: t })])));
+}
+
+function filtrar() {
+  const q = $("buscar").value.trim().toLowerCase();
+  const pl = $("f-plataforma").value, es = $("f-estado").value, ord = $("orden").value;
+  let lista = juegos.filter(g =>
+    (!q || (g.titulo + " " + (g.etiquetas || "")).toLowerCase().includes(q)) &&
+    (!pl || g.plataforma === pl) && (!es || g.estado === es));
+  lista.sort((a, b) => {
+    if (ord === "nota") return (parseFloat(b.nota) || -1) - (parseFloat(a.nota) || -1);
+    if (ord === "reciente") return (b.fecha || "").localeCompare(a.fecha || "");
+    return a.titulo.localeCompare(b.titulo, "es");
+  });
+  pintarGrid(lista);
+}
+
+function pintarGrid(lista) {
+  const g = $("grid"); g.replaceChildren();
+  if (!lista.length) { g.append(el("div", { class: "vacio-lista", text: "No hay juegos con esos filtros." })); return; }
+  lista.forEach(j => {
+    const cover = el("div", { class: "cover" });
+    if (j.portada && safeUrl(j.portada)) {
+      cover.append(el("img", { src: j.portada, alt: "Portada de " + j.titulo, loading: "lazy" }));
+    } else cover.textContent = (j.titulo || "?").charAt(0).toUpperCase();
+    const meta = [j.plataforma, j.nota ? "★ " + j.nota : ""].filter(Boolean).join(" · ");
+    const info = el("div", { class: "info" }, [
+      el("h3", { text: j.titulo }),
+      el("div", { class: "meta", text: meta }),
+      j.estado ? el("span", { class: "badge " + claseEstado(j.estado), text: j.estado }) : ""
+    ]);
+    g.append(el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [cover, info]));
+  });
+}
+
+function abrirDetalle(j) {
+  const c = $("detalle-contenido"); c.replaceChildren();
+  c.append(el("button", { class: "btn sec cerrar", type: "button", text: "Cerrar", onclick: () => $("detalle").close() }));
+  c.append(el("h3", { text: j.titulo }));
+  const meta = [j.plataforma, j.estado, j.nota ? "Nota " + j.nota : "", j.horas ? j.horas + " h" : "", j.fecha].filter(Boolean).join(" · ");
+  c.append(el("div", { class: "meta", text: meta }));
+  if (j.etiquetas) c.append(el("div", { class: "meta", text: "Etiquetas: " + j.etiquetas }));
+
+  c.append(el("h4", { text: "Vídeos" }));
+  const vids = parseVideos(j.videos);
+  if (!vids.length) c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
+  vids.forEach(v => {
+    const cont = el("div");
+    const src = embedSrc(v.url);
+    const botones = el("div", { class: "row", style: "margin:0" });
+    if (src) {
+      let abierto = null;
+      botones.append(el("button", {
+        class: "btn", type: "button", text: "▶ Ver aquí",
+        onclick: (ev) => {
+          if (abierto) { abierto.remove(); abierto = null; ev.target.textContent = "▶ Ver aquí"; return; }
+          abierto = el("div", { class: "embed" }, [el("iframe", { src, allowfullscreen: "true", title: v.titulo })]);
+          cont.append(abierto); ev.target.textContent = "Ocultar";
+        }
+      }));
+    }
+    botones.append(el("a", { class: "btn sec", href: v.url, target: "_blank", rel: "noopener", text: "Abrir" }));
+    cont.prepend(el("div", { class: "video-item" }, [el("span", { text: v.titulo }), botones]));
+    c.append(cont);
+  });
+  $("detalle").showModal();
+}
+
+/* --- Horario --- */
+function pintarHorario(filas) {
+  const cont = $("tabla-horario"); cont.replaceChildren();
+  if (!filas.length) { cont.append(el("div", { class: "vacio-lista", text: "Horario por anunciar." })); return; }
+  const t = el("table");
+  t.append(el("thead", {}, [el("tr", {}, ["Día", "Hora", "Juego"].map(h => el("th", { text: h })))]));
+  const tb = el("tbody");
+  filas.forEach(f => tb.append(el("tr", {}, [f.dia, f.hora, f.juego].map(x => el("td", { text: x || "" })))));
+  t.append(tb); cont.append(t);
+}
+
+function pintarEnlaces() {
+  CONFIG.enlaces.forEach(e => {
+    if (safeUrl(e.url)) $("lista-enlaces").append(el("a", { class: "btn sec", href: e.url, target: "_blank", rel: "noopener", text: e.texto }));
+  });
+}
+
+/* --- Inicio --- */
+async function iniciar() {
+  pintarPortada();
+  pintarEnlaces();
+
+  // Juegos
+  if (CONFIG.sheetCsvUrl) {
+    try { juegos = (await cargarCSV(CONFIG.sheetCsvUrl)).filter(g => g.titulo); }
+    catch (e) {
+      $("aviso-demo").append(el("div", { class: "aviso", text: "No se pudo cargar la hoja de cálculo. Revisa que esté publicada como CSV." }));
+    }
+  } else {
+    juegos = DEMO;
+    $("aviso-demo").append(el("div", { class: "aviso", text: "Mostrando juegos de ejemplo. Configura sheetCsvUrl para usar tu hoja de Google." }));
+  }
+  opciones($("f-plataforma"), juegos.map(g => g.plataforma));
+  opciones($("f-estado"), juegos.map(g => g.estado));
+  ["buscar", "f-plataforma", "f-estado", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
+  pintarStats();
+  filtrar();
+
+  // Horario
+  let filas = CONFIG.horario;
+  if (CONFIG.horarioCsvUrl) {
+    try { filas = (await cargarCSV(CONFIG.horarioCsvUrl)).filter(f => f.dia); } catch (e) {}
+  }
+  pintarHorario(filas);
+}
+$("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) $("detalle").close(); });
+iniciar();
+</script>
+</body>
+</html>
