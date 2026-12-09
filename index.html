@@ -1,12 +1,26 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gaming</title>
-<meta name="description" content="Directos, partidas y biblioteca de juegos.">
+<title>JotaRdzG</title>
+<meta name="description" content="Directos, partidas y biblioteca de juegos de JotaRdzG.">
+<script>
+  /* Aplica el tema guardado (o el del sistema) antes de pintar, para evitar parpadeos */
+  (function () {
+    try {
+      var t = localStorage.getItem("tema");
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    } catch (e) {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  })();
+</script>
 <style>
-  :root {
+  :root, :root[data-theme="dark"] {
     --bg: #0e0e14;
     --panel: #181824;
     --panel-2: #20202f;
@@ -16,7 +30,24 @@
     --accent-2: #b98aff;
     --ok: #3ecf8e;
     --warn: #f5a524;
+    --nav-bg: rgba(14,14,20,.9);
+    --aviso-bg: #2a2210;
+    --cover: linear-gradient(135deg, #2b2050, #12121c);
     --radius: 14px;
+  }
+  :root[data-theme="light"] {
+    --bg: #f5f5fa;
+    --panel: #ffffff;
+    --panel-2: #e9e9f3;
+    --text: #17171f;
+    --muted: #5d5d76;
+    --accent: #7c3aed;
+    --accent-2: #6d28d9;
+    --ok: #15803d;
+    --warn: #b45309;
+    --nav-bg: rgba(245,245,250,.92);
+    --aviso-bg: #fff3d6;
+    --cover: linear-gradient(135deg, #e2d6ff, #f4f0ff);
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -26,6 +57,7 @@
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     line-height: 1.5;
+    transition: background .2s, color .2s;
   }
   a { color: var(--accent-2); }
   .wrap { max-width: 1100px; margin: 0 auto; padding: 0 16px; }
@@ -33,7 +65,7 @@
   /* Menú */
   nav {
     position: sticky; top: 0; z-index: 10;
-    background: rgba(14,14,20,.9);
+    background: var(--nav-bg);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--panel-2);
   }
@@ -41,6 +73,12 @@
   nav .brand { font-weight: 800; white-space: nowrap; }
   nav a.item { color: var(--muted); text-decoration: none; white-space: nowrap; font-size: .95rem; }
   nav a.item:hover { color: var(--text); }
+  .tema {
+    margin-left: auto; white-space: nowrap; cursor: pointer;
+    background: var(--panel-2); color: var(--text); border: 0;
+    border-radius: 999px; padding: 8px 14px; font-size: .85rem; font-weight: 600;
+  }
+  .tema:hover { filter: brightness(1.08); }
 
   section { padding: 40px 0; }
   h1, h2 { margin: 0 0 8px; }
@@ -55,11 +93,27 @@
     background: #000; border-radius: var(--radius); overflow: hidden;
     border: 1px solid var(--panel-2);
   }
+  #twitch-embed { position: absolute; inset: 0; }
   .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .player .vacio {
-    position: absolute; inset: 0; display: grid; place-items: center;
-    color: var(--muted); text-align: center; padding: 20px;
+
+  /* Banner offline */
+  .offline {
+    position: absolute; inset: 0; z-index: 2;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; text-align: center; padding: 20px; color: #ececf4;
+    background: radial-gradient(circle at 25% 20%, #3a2a78 0%, #14101f 55%, #0a0a10 100%);
   }
+  .offline.visible { display: flex; }
+  .offline .estado {
+    font-size: .8rem; font-weight: 700; letter-spacing: .12em;
+    color: #ff6b6b; display: flex; align-items: center; gap: 8px;
+  }
+  .offline .estado::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; background: #ff6b6b;
+  }
+  .offline h3 { margin: 0; font-size: clamp(1.2rem, 3.5vw, 1.9rem); }
+  .offline p { margin: 0; color: #b8b8cc; max-width: 460px; font-size: .95rem; }
+  .offline .row { justify-content: center; }
 
   .btn {
     display: inline-block; padding: 10px 18px; border-radius: 999px;
@@ -68,6 +122,7 @@
   }
   .btn:hover { filter: brightness(1.1); }
   .btn.sec { background: var(--panel-2); color: var(--text); }
+  .offline .btn.sec { background: rgba(255,255,255,.14); color: #fff; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 
   /* Estadísticas */
@@ -88,12 +143,12 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 16px; }
   .card {
     background: var(--panel); border-radius: var(--radius); overflow: hidden;
-    cursor: pointer; border: 1px solid transparent; transition: transform .15s, border-color .15s;
+    cursor: pointer; border: 1px solid var(--panel-2); transition: transform .15s, border-color .15s;
     text-align: left; color: inherit; padding: 0; font: inherit;
   }
   .card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--accent); outline: none; }
   .cover {
-    aspect-ratio: 3 / 4; background: linear-gradient(135deg, #2b2050, #12121c);
+    aspect-ratio: 3 / 4; background: var(--cover);
     display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: var(--accent-2);
   }
   .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -108,7 +163,7 @@
   .badge.terminado { color: var(--ok); }
   .vacio-lista { color: var(--muted); padding: 30px 0; text-align: center; }
   .aviso {
-    background: #2a2210; color: var(--warn); border-radius: 10px;
+    background: var(--aviso-bg); color: var(--warn); border-radius: 10px;
     padding: 10px 14px; margin-bottom: 16px; font-size: .9rem;
   }
 
@@ -129,12 +184,6 @@
   .embed { aspect-ratio: 16 / 9; margin-top: 8px; border-radius: 10px; overflow: hidden; background: #000; }
   .embed iframe { width: 100%; height: 100%; border: 0; }
 
-  /* Horario */
-  table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: var(--radius); overflow: hidden; }
-  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--panel-2); }
-  th { color: var(--muted); font-weight: 600; font-size: .85rem; }
-  tr:last-child td { border-bottom: 0; }
-
   footer { padding: 30px 0 50px; color: var(--muted); text-align: center; font-size: .85rem; }
 </style>
 </head>
@@ -142,20 +191,31 @@
 
 <nav>
   <div class="wrap">
-    <span class="brand" id="marca">Gaming</span>
+    <span class="brand" id="marca">JotaRdzG</span>
     <a class="item" href="#inicio">Inicio</a>
     <a class="item" href="#juegos">Juegos</a>
-    <a class="item" href="#horario">Horario</a>
     <a class="item" href="#enlaces">Enlaces</a>
+    <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
   </div>
 </nav>
 
 <main class="wrap">
 
   <section id="inicio" class="hero">
-    <h1 id="titulo">Gaming</h1>
+    <h1 id="titulo">JotaRdzG</h1>
     <p class="sub" id="frase"></p>
-    <div class="player" id="player"></div>
+    <div class="player" id="player">
+      <div id="twitch-embed"></div>
+      <div class="offline" id="offline">
+        <div class="estado">OFFLINE</div>
+        <h3>Ahora mismo no estoy en directo</h3>
+        <p>Mientras vuelvo, echa un vistazo a mi biblioteca de juegos y a mis vídeos, o sígueme en Twitch para que te avise.</p>
+        <div class="row">
+          <a class="btn" id="offline-twitch" href="#" target="_blank" rel="noopener">Seguirme en Twitch</a>
+          <a class="btn sec" href="#juegos">Ver juegos y vídeos</a>
+        </div>
+      </div>
+    </div>
     <div class="row" id="botones"></div>
   </section>
 
@@ -177,14 +237,8 @@
     <div class="grid" id="grid"></div>
   </section>
 
-  <section id="horario">
-    <h2>Horario de directos</h2>
-    <p class="sub">Horario orientativo (hora de España).</p>
-    <div id="tabla-horario"></div>
-  </section>
-
   <section id="enlaces">
-    <h2>Enlaces</h2>
+    <h2>Dónde encontrarme</h2>
     <div class="row" id="lista-enlaces"></div>
   </section>
 
@@ -199,7 +253,7 @@
    CONFIGURACIÓN: es lo único que tienes que editar
    ========================================================= */
 const CONFIG = {
-  nombre: "Gaming",
+  nombre: "JotaRdzG",
   frase: "Directos, partidas y mi biblioteca de juegos.",
 
   // Tu usuario de Twitch (el que aparece en twitch.tv/TU_USUARIO)
@@ -209,19 +263,11 @@ const CONFIG = {
   // Si lo dejas vacío, se muestran juegos de ejemplo.
   sheetCsvUrl: "",
 
-  // Opcional: CSV publicado de una segunda pestaña con el horario
-  // (columnas: dia, hora, juego). Si está vacío, se usa la lista de abajo.
-  horarioCsvUrl: "",
-  horario: [
-    { dia: "Lunes",  hora: "20:00", juego: "Fortnite" },
-    { dia: "Miércoles", hora: "20:00", juego: "Fortnite" },
-    { dia: "Viernes", hora: "21:00", juego: "Juego a elegir por el chat" }
-  ],
-
   enlaces: [
-    { texto: "Twitch",  url: "https://twitch.tv/JotaRdzG" },
-    { texto: "YouTube", url: "https://youtube.com/@TU_CANAL" },
-    { texto: "Discord", url: "https://discord.gg/TU_INVITACION" }
+    { texto: "Twitch",   url: "https://www.twitch.tv/JotaRdzG" },
+    { texto: "YouTube",  url: "https://www.youtube.com/@JotaRdzG" },
+    { texto: "Kick",     url: "https://kick.com/jotardzg" },
+    { texto: "Starvios", url: "https://starvios.com/jotardzg" }
   ]
 };
 
@@ -255,6 +301,18 @@ function safeUrl(u) {
   try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:"; }
   catch (e) { return false; }
 }
+
+/* --- Tema claro / oscuro --- */
+function aplicarTema(t, guardar) {
+  document.documentElement.setAttribute("data-theme", t);
+  $("tema").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo oscuro";
+  if (guardar) { try { localStorage.setItem("tema", t); } catch (e) {} }
+}
+$("tema").addEventListener("click", () => {
+  const actual = document.documentElement.getAttribute("data-theme");
+  aplicarTema(actual === "dark" ? "light" : "dark", true);
+});
+aplicarTema(document.documentElement.getAttribute("data-theme") || "dark", false);
 
 /* --- CSV --- */
 function parseCSV(text) {
@@ -319,7 +377,40 @@ function embedSrc(url) {
   return null;
 }
 
-/* --- Portada --- */
+/* --- Portada y reproductor de Twitch --- */
+function cargarTwitch(canal) {
+  const destino = $("twitch-embed");
+  const offline = $("offline");
+
+  // Si el script de Twitch no carga (bloqueador de anuncios, etc.),
+  // se muestra el reproductor simple, sin detección de directo.
+  const reproductorSimple = () => {
+    destino.replaceChildren(el("iframe", {
+      src: "https://player.twitch.tv/?channel=" + encodeURIComponent(canal) + "&parent=" + host + "&muted=true",
+      allowfullscreen: "true",
+      title: "Directo de Twitch"
+    }));
+  };
+
+  const s = el("script", { src: "https://player.twitch.tv/js/embed/v1.js" });
+  s.onload = () => {
+    try {
+      const player = new Twitch.Player("twitch-embed", {
+        channel: canal,
+        parent: [host],
+        width: "100%",
+        height: "100%",
+        muted: true,
+        autoplay: true
+      });
+      player.addEventListener(Twitch.Player.ONLINE, () => offline.classList.remove("visible"));
+      player.addEventListener(Twitch.Player.OFFLINE, () => offline.classList.add("visible"));
+    } catch (e) { reproductorSimple(); }
+  };
+  s.onerror = reproductorSimple;
+  document.head.append(s);
+}
+
 function pintarPortada() {
   document.title = CONFIG.nombre;
   $("marca").textContent = CONFIG.nombre;
@@ -327,21 +418,15 @@ function pintarPortada() {
   $("frase").textContent = CONFIG.frase;
   $("anio").textContent = new Date().getFullYear();
 
-  const p = $("player");
-  if (CONFIG.canalTwitch && CONFIG.canalTwitch !== "TU_CANAL_DE_TWITCH") {
-    p.append(el("iframe", {
-      src: "https://player.twitch.tv/?channel=" + encodeURIComponent(CONFIG.canalTwitch) + "&parent=" + host + "&muted=true",
-      allowfullscreen: "true",
-      title: "Directo de Twitch"
-    }));
-    $("botones").append(
-      el("a", { class: "btn", href: "https://twitch.tv/" + encodeURIComponent(CONFIG.canalTwitch), target: "_blank", rel: "noopener", text: "Ver en Twitch" }),
-      el("a", { class: "btn sec", href: "#juegos", text: "Ver biblioteca" })
-    );
-  } else {
-    p.append(el("div", { class: "vacio", text: "Aquí aparecerá tu directo de Twitch. Configura canalTwitch en index.html." }));
-    $("botones").append(el("a", { class: "btn", href: "#juegos", text: "Ver biblioteca" }));
-  }
+  const canal = CONFIG.canalTwitch;
+  const urlTwitch = "https://www.twitch.tv/" + encodeURIComponent(canal);
+  $("offline-twitch").setAttribute("href", urlTwitch);
+  cargarTwitch(canal);
+
+  $("botones").append(
+    el("a", { class: "btn", href: urlTwitch, target: "_blank", rel: "noopener", text: "Ver en Twitch" }),
+    el("a", { class: "btn sec", href: "#juegos", text: "Ver biblioteca" })
+  );
 }
 
 /* --- Biblioteca --- */
@@ -430,20 +515,10 @@ function abrirDetalle(j) {
   $("detalle").showModal();
 }
 
-/* --- Horario --- */
-function pintarHorario(filas) {
-  const cont = $("tabla-horario"); cont.replaceChildren();
-  if (!filas.length) { cont.append(el("div", { class: "vacio-lista", text: "Horario por anunciar." })); return; }
-  const t = el("table");
-  t.append(el("thead", {}, [el("tr", {}, ["Día", "Hora", "Juego"].map(h => el("th", { text: h })))]));
-  const tb = el("tbody");
-  filas.forEach(f => tb.append(el("tr", {}, [f.dia, f.hora, f.juego].map(x => el("td", { text: x || "" })))));
-  t.append(tb); cont.append(t);
-}
-
+/* --- Enlaces --- */
 function pintarEnlaces() {
   CONFIG.enlaces.forEach(e => {
-    if (safeUrl(e.url)) $("lista-enlaces").append(el("a", { class: "btn sec", href: e.url, target: "_blank", rel: "noopener", text: e.texto }));
+    if (safeUrl(e.url)) $("lista-enlaces").append(el("a", { class: "btn", href: e.url, target: "_blank", rel: "noopener", text: e.texto }));
   });
 }
 
@@ -452,7 +527,6 @@ async function iniciar() {
   pintarPortada();
   pintarEnlaces();
 
-  // Juegos
   if (CONFIG.sheetCsvUrl) {
     try { juegos = (await cargarCSV(CONFIG.sheetCsvUrl)).filter(g => g.titulo); }
     catch (e) {
@@ -467,13 +541,6 @@ async function iniciar() {
   ["buscar", "f-plataforma", "f-estado", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
   pintarStats();
   filtrar();
-
-  // Horario
-  let filas = CONFIG.horario;
-  if (CONFIG.horarioCsvUrl) {
-    try { filas = (await cargarCSV(CONFIG.horarioCsvUrl)).filter(f => f.dia); } catch (e) {}
-  }
-  pintarHorario(filas);
 }
 $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) $("detalle").close(); });
 iniciar();
