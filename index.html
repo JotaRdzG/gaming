@@ -207,21 +207,10 @@
   .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px var(--hover-glow); outline: none; }
   .card h3 { margin: 0 0 10px; font-size: 1.05rem; padding: 0 2px; }
   .cover {
-    position: relative; aspect-ratio: 460 / 215; background: var(--cover); border-radius: 10px; overflow: hidden;
+    position: relative; min-height: 140px; background: var(--cover); border-radius: 10px; overflow: hidden;
     display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: var(--accent-2);
   }
-  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .cover::after {
-    content: ""; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
-    background: linear-gradient(to top, rgba(0,0,0,.75), transparent);
-  }
-  .chips { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; }
-  .chipj {
-    font-size: .78rem; font-weight: 600; color: #fff; padding: 5px 12px; border-radius: 999px;
-    background: rgba(20,26,46,.72); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.14);
-  }
-  .chipj.jugando { color: var(--warn); }
-  .chipj.terminado { color: #5be3a6; }
+  .cover img { display: block; width: 100%; height: auto; max-height: 280px; object-fit: contain; }
   .vacio-lista { color: var(--muted); padding: 30px 0; text-align: center; }
   .aviso {
     background: var(--aviso-bg); color: var(--warn); border-radius: 10px;
@@ -265,7 +254,6 @@
 
 <header class="portada" id="inicio">
   <div class="wrap">
-    <span class="etiqueta" id="etiqueta"></span>
     <h1 id="titulo">JotaRdzG</h1>
     <p class="lema" id="lema"></p>
     <p class="sobre" id="sobre"></p>
@@ -295,7 +283,6 @@
         </div>
       </div>
     </div>
-    <div class="row" id="botones-directo"></div>
   </section>
 
   <section id="juegos">
@@ -337,7 +324,6 @@ const CONFIG = {
 
   // Texto de la portada (edítalo a tu gusto)
   portada: {
-    etiqueta: "Streamer en Twitch",
     lema: "Directos de Fortnite, partidas con la comunidad y mucho más.",
     sobre: "Bienvenido a mi rincón. Aquí hago directos con el chat siempre dentro de la partida, y guardo todos los juegos que paso por el canal con sus vídeos para que puedas verlos cuando quieras.",
     gustos: [
@@ -547,7 +533,6 @@ function pintarPortada() {
   document.title = CONFIG.nombre;
   $("marca").textContent = CONFIG.nombre;
   $("titulo").textContent = CONFIG.nombre;
-  $("etiqueta").textContent = p.etiqueta;
   $("lema").textContent = p.lema;
   $("sobre").textContent = p.sobre;
 
@@ -573,7 +558,6 @@ function pintarPortada() {
   const canal = CONFIG.canalTwitch;
   const urlTwitch = "https://www.twitch.tv/" + encodeURIComponent(canal);
   $("offline-twitch").setAttribute("href", urlTwitch);
-  $("botones-directo").append(el("a", { class: "btn sec", href: urlTwitch, target: "_blank", rel: "noopener", text: "Abrir en Twitch" }));
   cargarTwitch(canal);
 }
 
@@ -632,19 +616,6 @@ function pintarGrid(lista) {
       cover.append(img);
       probar();
     } else cover.textContent = inicial;
-    // Etiquetas sobre la imagen: plataforma, año, estado y etiquetas; si hay más de 3, "+N"
-    const anio = ((j.fecha || "").match(/\d{4}/) || [""])[0];
-    const extra = (j.etiquetas || "").split(/[,;]+/).map(x => x.trim()).filter(Boolean);
-    const todas = [
-      j.plataforma ? { t: j.plataforma } : null,
-      anio ? { t: anio } : null,
-      j.estado ? { t: j.estado, c: claseEstado(j.estado) } : null,
-      ...extra.map(t => ({ t }))
-    ].filter(Boolean);
-    const chips = el("div", { class: "chips" });
-    todas.slice(0, 3).forEach(x => chips.append(el("span", { class: "chipj" + (x.c ? " " + x.c : ""), text: x.t })));
-    if (todas.length > 3) chips.append(el("span", { class: "chipj", text: "+" + (todas.length - 3) }));
-    cover.append(chips);
     g.append(el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo }), cover]));
   });
 }
