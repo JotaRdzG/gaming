@@ -130,6 +130,15 @@
     font-size: .9rem; font-weight: 600;
   }
   .chip:hover { border-color: var(--accent); }
+  .red {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--rc); color: var(--rt, #fff); border: 0;
+    text-decoration: none; font-weight: 700; border-radius: 999px;
+  }
+  .red:hover { filter: brightness(1.1); border-color: transparent; }
+  .red svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+  .btn.red { padding: 10px 18px; font-size: .95rem; }
+  .chip.red { padding: 6px 14px; font-size: .9rem; }
 
   /* Directo */
   .player {
@@ -294,7 +303,6 @@
       <select id="orden" aria-label="Ordenar">
         <option value="titulo">Ordenar: A-Z</option>
         <option value="reciente">Ordenar: más recientes</option>
-        <option value="nota">Ordenar: mejor nota</option>
       </select>
     </div>
     <div class="grid" id="grid"></div>
@@ -338,10 +346,10 @@ const CONFIG = {
   },
 
   enlaces: [
-    { texto: "Twitch",   url: "https://www.twitch.tv/JotaRdzG" },
-    { texto: "YouTube",  url: "https://www.youtube.com/@JotaRdzG" },
-    { texto: "Kick",     url: "https://kick.com/jotardzg" },
-    { texto: "Starvios", url: "https://starvios.com/jotardzg" }
+    { texto: "Twitch",   red: "twitch",   url: "https://www.twitch.tv/JotaRdzG" },
+    { texto: "YouTube",  red: "youtube",  url: "https://www.youtube.com/@JotaRdzG" },
+    { texto: "Kick",     red: "kick",     url: "https://kick.com/jotardzg" },
+    { texto: "Starvios", red: "starvios", url: "https://starvios.com/jotardzg" }
   ]
 };
 
@@ -391,6 +399,27 @@ function urlPortada(j) {
   const id = (j.steam || "").trim();
   if (/^\d+$/.test(id)) return "https://cdn.akamai.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg";
   return "";
+}
+
+/* --- Botones de redes sociales (color y logo de cada una) --- */
+const REDES = {
+  twitch:   { color: "#9146FF", texto: "#fff",    svg: '<path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.43l-3 3v-3H6.857V1.714h13.714Z"/>' },
+  youtube:  { color: "#FF0000", texto: "#fff",    svg: '<path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>' },
+  kick:     { color: "#53FC18", texto: "#0b0e0f", svg: '<path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/>' },
+  starvios: { color: "#F5A524", texto: "#17171f", svg: '<path d="M12 1.5l2.9 6.6 7.1.7-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 8.8l7.1-.7z"/>' }
+};
+function botonRed(e, clase) {
+  const r = REDES[e.red];
+  const attrs = { class: clase + (r ? " red" : ""), href: e.url, target: "_blank", rel: "noopener" };
+  if (r) attrs.style = "--rc:" + r.color + ";--rt:" + r.texto;
+  const a = el("a", attrs);
+  if (r) {
+    const ic = el("span", { "aria-hidden": "true", style: "display:inline-flex" });
+    ic.innerHTML = '<svg viewBox="0 0 24 24" focusable="false">' + r.svg + '</svg>'; // SVG fijo del código, no viene de la hoja
+    a.append(ic);
+  }
+  a.append(document.createTextNode(e.texto));
+  return a;
 }
 
 /* --- Tema claro / oscuro --- */
@@ -529,7 +558,7 @@ function pintarPortada() {
 
   $("sociales").append(el("span", { class: "lbl", text: "Sígueme en:" }));
   CONFIG.enlaces.forEach(e => {
-    if (safeUrl(e.url)) $("sociales").append(el("a", { class: "chip", href: e.url, target: "_blank", rel: "noopener", text: e.texto }));
+    if (safeUrl(e.url)) $("sociales").append(botonRed(e, "chip"));
   });
 
   // Directo
@@ -568,7 +597,6 @@ function filtrar() {
     (!q || (g.titulo + " " + (g.etiquetas || "")).toLowerCase().includes(q)) &&
     (!pl || g.plataforma === pl) && (!es || g.estado === es));
   lista.sort((a, b) => {
-    if (ord === "nota") return (parseFloat(b.nota) || -1) - (parseFloat(a.nota) || -1);
     if (ord === "reciente") return (b.fecha || "").localeCompare(a.fecha || "");
     return a.titulo.localeCompare(b.titulo, "es");
   });
@@ -588,7 +616,7 @@ function pintarGrid(lista) {
       img.addEventListener("error", () => { cover.replaceChildren(); cover.textContent = inicial; });
       cover.append(img);
     } else cover.textContent = inicial;
-    const meta = [j.plataforma, j.nota ? "★ " + j.nota : ""].filter(Boolean).join(" · ");
+    const meta = [j.plataforma].filter(Boolean).join(" · ");
     const info = el("div", { class: "info" }, [
       el("h3", { text: j.titulo }),
       el("div", { class: "meta", text: meta }),
@@ -602,7 +630,7 @@ function abrirDetalle(j) {
   const c = $("detalle-contenido"); c.replaceChildren();
   c.append(el("button", { class: "btn sec cerrar", type: "button", text: "Cerrar", onclick: () => $("detalle").close() }));
   c.append(el("h3", { text: j.titulo }));
-  const meta = [j.plataforma, j.estado, j.nota ? "Nota " + j.nota : "", j.horas ? j.horas + " h" : "", j.fecha].filter(Boolean).join(" · ");
+  const meta = [j.plataforma, j.estado, j.fecha].filter(Boolean).join(" · ");
   c.append(el("div", { class: "meta", text: meta }));
   if (j.etiquetas) c.append(el("div", { class: "meta", text: "Etiquetas: " + j.etiquetas }));
 
@@ -664,7 +692,7 @@ function urlPlaylist(s) {
 /* --- Enlaces --- */
 function pintarEnlaces() {
   CONFIG.enlaces.forEach(e => {
-    if (safeUrl(e.url)) $("lista-enlaces").append(el("a", { class: "btn", href: e.url, target: "_blank", rel: "noopener", text: e.texto }));
+    if (safeUrl(e.url)) $("lista-enlaces").append(botonRed(e, "btn"));
   });
 }
 
