@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JotaRdzG</title>
 <meta name="description" content="Directos, partidas y biblioteca de juegos de JotaRdzG.">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="JotaRdzG">
+<meta property="og:title" content="JotaRdzG · Directos y biblioteca de juegos">
+<meta property="og:description" content="Directos, gameplays y todos los juegos que paso por el canal, con sus vídeos.">
+<meta property="og:url" content="https://jotardzg.github.io/gaming/">
+<meta property="og:image" content="https://jotardzg.github.io/gaming/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script>
   /* Aplica el tema guardado (o el del sistema) antes de pintar, para evitar parpadeos */
   (function () {
@@ -247,6 +259,26 @@
     padding: 30px 0 50px; color: var(--muted); text-align: center;
     font-size: .95rem; font-weight: 700; letter-spacing: .04em;
   }
+
+  /* ===== Módulo 1: secciones nuevas ===== */
+  [hidden] { display: none !important; }
+  button.chip { cursor: pointer; font: inherit; font-size: .9rem; font-weight: 600; }
+  .mas { color: var(--muted); font-size: .9rem; align-self: center; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
+  .resena { white-space: pre-line; margin: 14px 0 0; line-height: 1.6; }
+  .form-embed iframe { display: block; width: 100%; height: 760px; border: 1px solid var(--panel-2); border-radius: var(--radius); background: #fff; }
+  .com-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
+  .com-box { background: var(--panel); border: 1px solid var(--panel-2); border-radius: var(--radius); padding: 18px; }
+  .com-box h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .com-box ol { margin: 0; padding-left: 20px; }
+  .com-box li { margin: 0 0 8px; color: var(--text); }
+  .com-box iframe { display: block; width: 100%; height: 500px; border: 0; border-radius: 10px; }
+  .com-box table { width: 100%; border-collapse: collapse; }
+  .com-box td { padding: 8px 6px; border-bottom: 1px solid var(--panel-2); vertical-align: top; font-size: .92rem; }
+  .com-box tr:last-child td { border-bottom: 0; }
+  .com-box code { color: var(--amber); font-weight: 700; }
+  .gusto .cat { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
+  .gusto a { display: inline-block; margin-top: 8px; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -267,6 +299,15 @@
     <p class="lema" id="lema"></p>
     <p class="sobre" id="sobre"></p>
     <div class="row" id="botones"></div>
+
+    <div id="ahora-j" hidden>
+      <h2 class="gustos-titulo">Jugando ahora</h2>
+      <div class="grid" id="ahora-jugando"></div>
+    </div>
+    <div id="ahora-s" hidden>
+      <h2 class="gustos-titulo">Lo siguiente</h2>
+      <div class="row" id="ahora-siguiente"></div>
+    </div>
 
     <h2 class="gustos-titulo">Lo que más juego</h2>
     <div class="gustos" id="gustos"></div>
@@ -303,12 +344,46 @@
       <input type="search" id="buscar" placeholder="Buscar juego…" aria-label="Buscar juego">
       <select id="f-plataforma" aria-label="Plataforma"><option value="">Todas las plataformas</option></select>
       <select id="f-estado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      <select id="f-anio" aria-label="Año"><option value="">Todos los años</option></select>
       <select id="orden" aria-label="Ordenar">
         <option value="titulo">Ordenar: A-Z</option>
         <option value="reciente">Ordenar: más recientes</option>
       </select>
     </div>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="votacion" hidden>
+    <h2 id="votacion-titulo">Tú decides</h2>
+    <p class="sub" id="votacion-sub"></p>
+    <div class="form-embed"><iframe id="votacion-iframe" title="Votación de la comunidad" loading="lazy"></iframe></div>
+    <div class="row"><a class="btn sec" id="votacion-abrir" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
+  </section>
+
+  <section id="comunidad" hidden>
+    <h2>Comunidad</h2>
+    <div class="com-grid">
+      <div class="com-box" id="com-discord" hidden>
+        <h3>Discord</h3>
+        <iframe id="discord-iframe" title="Servidor de Discord" hidden
+          sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
+        <div class="row"><a class="btn" id="discord-invite" target="_blank" rel="noopener" hidden>Unirme al Discord</a></div>
+      </div>
+      <div class="com-box" id="com-normas" hidden>
+        <h3>Normas del chat</h3>
+        <ol id="normas-lista"></ol>
+      </div>
+      <div class="com-box" id="com-comandos" hidden>
+        <h3>Comandos</h3>
+        <table><tbody id="comandos-body"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="setup" hidden>
+    <h2>Mi setup</h2>
+    <p class="sub">El equipo y los programas con los que hago directos.</p>
+    <div class="gustos" id="setup-lista"></div>
   </section>
 
 </main>
@@ -341,6 +416,38 @@ const CONFIG = {
       { icono: "💬", nombre: "Juegos con el chat", detalle: "Dinámicas para la comunidad, como adivinar palabras en español." }
     ]
   },
+
+  // Qué estados de la hoja cuentan como "Jugando ahora" y "Lo siguiente"
+  // (en minúsculas y sin tildes: "pendiente", "biblioteca"...)
+  estadosJugando: ["jugando"],
+  estadosSiguiente: ["pendiente", "biblioteca"],
+
+  // Votación de la comunidad: pega el enlace de tu formulario de Google
+  // (el que termina en /viewform). Si lo dejas vacío, la sección no aparece.
+  votacion: {
+    url: "",
+    titulo: "Tú decides",
+    texto: "Vota qué juego quieres que juegue a continuación."
+  },
+
+  // Comunidad: ID del servidor de Discord (Ajustes del servidor > Widget > activar),
+  // enlace de invitación y normas. Lo que dejes vacío no se muestra.
+  discord: { serverId: "", invite: "" },
+  normas: [
+    "Respeto ante todo: nada de insultos, acoso ni discriminación.",
+    "Sin spam ni publicidad, y no pongas enlaces sin permiso.",
+    "No hagas spoilers de los juegos sin avisar.",
+    "Haz caso a los moderadores."
+  ],
+  // Ejemplo: { cmd: "!ahorcado", texto: "Empieza una partida de ahorcado" }
+  comandos: [],
+
+  // Mi setup. Ejemplo: { categoria: "Micrófono", nombre: "Modelo", detalle: "Para qué lo uso", url: "https://..." }
+  setup: [],
+
+  // Estadísticas de visitas (GoatCounter): escribe aquí el código de tu cuenta
+  // (si tu panel es miusuario.goatcounter.com, el código es "miusuario").
+  goatcounter: "",
 
   enlaces: [
     { texto: "Twitch",   red: "twitch",   url: "https://www.twitch.tv/JotaRdzG" },
@@ -429,6 +536,7 @@ function botonRed(e, clase) {
 function aplicarTema(t, guardar) {
   document.documentElement.setAttribute("data-theme", t);
   $("tema").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo oscuro";
+  actualizarTemaDiscord();
   if (guardar) { try { localStorage.setItem("tema", t); } catch (e) {} }
 }
 $("tema").addEventListener("click", () => {
@@ -579,24 +687,42 @@ function opciones(select, valores) {
   });
 }
 
+function anioDe(j) { const m = (j.fecha || "").match(/\d{4}/); return m ? m[0] : ""; }
+
 function pintarStats() {
-  const totalVideos = juegos.reduce((n, g) => n + parseVideos(g.videos).length, 0);
+  const an = $("f-anio").value;
+  const base = an ? juegos.filter(g => anioDe(g) === an) : juegos;
+  const totalVideos = base.reduce((n, g) => n + parseVideos(g.videos).length, 0);
   const datos = [
-    [juegos.length, "Juegos"],
-    [juegos.filter(g => claseEstado(g.estado) === "terminado").length, "Terminados"],
-    [juegos.filter(g => claseEstado(g.estado) === "jugando").length, "Jugando"],
+    [base.length, "Juegos"],
+    [base.filter(g => claseEstado(g.estado) === "terminado").length, "Terminados"],
+    [base.filter(g => claseEstado(g.estado) === "jugando").length, "Jugando"],
     [totalVideos, "Vídeos"]
   ];
+  if (!an) {
+    const y = String(new Date().getFullYear());
+    const n = juegos.filter(g => claseEstado(g.estado) === "terminado" && anioDe(g) === y).length;
+    if (n) datos.splice(2, 0, [n, "Terminados en " + y]);
+  }
   const s = $("stats"); s.replaceChildren();
   datos.forEach(([n, t]) => s.append(el("div", { class: "stat" }, [el("b", { text: String(n) }), el("span", { text: t })])));
 }
 
+function opcionesAnio() {
+  const cuenta = {};
+  juegos.forEach(g => { const a = anioDe(g); if (a) cuenta[a] = (cuenta[a] || 0) + 1; });
+  const anios = Object.keys(cuenta).sort().reverse();
+  anios.forEach(a => $("f-anio").append(el("option", { value: a, text: a + " (" + cuenta[a] + ")" })));
+  if (!anios.length) $("f-anio").hidden = true;
+}
+
 function filtrar() {
+  pintarStats();
   const q = $("buscar").value.trim().toLowerCase();
-  const pl = $("f-plataforma").value, es = $("f-estado").value, ord = $("orden").value;
+  const pl = $("f-plataforma").value, es = $("f-estado").value, an = $("f-anio").value, ord = $("orden").value;
   let lista = juegos.filter(g =>
     (!q || (g.titulo + " " + (g.etiquetas || "")).toLowerCase().includes(q)) &&
-    (!pl || g.plataforma === pl) && (!es || g.estado === es));
+    (!pl || g.plataforma === pl) && (!es || g.estado === es) && (!an || anioDe(g) === an));
   lista.sort((a, b) => {
     if (ord === "reciente") return (b.fecha || "").localeCompare(a.fecha || "");
     return a.titulo.localeCompare(b.titulo, "es");
@@ -604,41 +730,98 @@ function filtrar() {
   pintarGrid(lista);
 }
 
+/* Tarjeta de un juego: título y carátula entera sobre fondo desenfocado */
+function crearTarjeta(j) {
+  const cover = el("div", { class: "cover" });
+  const inicial = (j.titulo || "?").charAt(0).toUpperCase();
+  const candidatos = urlPortada(j);
+  if (candidatos.length) {
+    let i = 0;
+    const fondo = el("div", { class: "fondo" });
+    const img = el("img", { alt: "Carátula de " + j.titulo, loading: "lazy" });
+    const probar = () => {
+      if (i >= candidatos.length) { fondo.remove(); img.remove(); cover.append(el("span", { text: inicial })); return; }
+      img.src = candidatos[i++].src;
+    };
+    // Si una imagen no carga, se prueba la siguiente; si no queda ninguna, la inicial del juego
+    img.addEventListener("error", probar);
+    img.addEventListener("load", () => {
+      fondo.style.backgroundImage = 'url("' + img.src + '")';
+      fondo.classList.add("listo");
+    });
+    cover.append(fondo, img);
+    probar();
+  } else cover.textContent = inicial;
+  return el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]);
+}
+
 function pintarGrid(lista) {
   const g = $("grid"); g.replaceChildren();
   if (!lista.length) { g.append(el("div", { class: "vacio-lista", text: "No hay juegos con esos filtros." })); return; }
-  lista.forEach(j => {
-    const cover = el("div", { class: "cover" });
-    const inicial = (j.titulo || "?").charAt(0).toUpperCase();
-    const candidatos = urlPortada(j);
-    if (candidatos.length) {
-      let i = 0;
-      const fondo = el("div", { class: "fondo" });
-      const img = el("img", { alt: "Carátula de " + j.titulo, loading: "lazy" });
-      const probar = () => {
-        if (i >= candidatos.length) { fondo.remove(); img.remove(); cover.append(el("span", { text: inicial })); return; }
-        img.src = candidatos[i++].src;
-      };
-      // Si una imagen no carga, se prueba la siguiente; si no queda ninguna, la inicial del juego
-      img.addEventListener("error", probar);
-      img.addEventListener("load", () => {
-        fondo.style.backgroundImage = 'url("' + img.src + '")';
-        fondo.classList.add("listo");
-      });
-      cover.append(fondo, img);
-      probar();
-    } else cover.textContent = inicial;
-    g.append(el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]));
-  });
+  lista.forEach(j => g.append(crearTarjeta(j)));
 }
 
+/* --- Jugando ahora / Lo siguiente (salen solos de la columna "estado") --- */
+function pintarAhora() {
+  const est = j => claseEstado(j.estado);
+  const jug = juegos.filter(j => CONFIG.estadosJugando.includes(est(j)));
+  const sig = juegos.filter(j => CONFIG.estadosSiguiente.includes(est(j)));
+  if (jug.length) {
+    jug.forEach(j => $("ahora-jugando").append(crearTarjeta(j)));
+    $("ahora-j").hidden = false;
+  }
+  if (sig.length) {
+    sig.slice(0, 8).forEach(j => $("ahora-siguiente").append(
+      el("button", { class: "chip", type: "button", text: j.titulo, onclick: () => abrirDetalle(j) })));
+    if (sig.length > 8) $("ahora-siguiente").append(el("span", { class: "mas", text: "y " + (sig.length - 8) + " más en la biblioteca" }));
+    $("ahora-s").hidden = false;
+  }
+}
+
+/* --- Enlaces directos: cada juego tiene su propia dirección (#nombre-del-juego) --- */
+function slugify(t) {
+  return (t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "juego";
+}
+function asignarSlugs() {
+  const usados = new Set();
+  juegos.forEach(j => {
+    let base = slugify(j.titulo);
+    if (document.getElementById(base)) base += "-juego"; // no chocar con las secciones de la web
+    let s = base, n = 2;
+    while (usados.has(s)) s = base + "-" + (n++);
+    usados.add(s); j._slug = s;
+  });
+}
+function enlaceJuego(j) { return location.origin + location.pathname + "#" + j._slug; }
+function abrirDesdeHash() {
+  let h = location.hash.slice(1);
+  try { h = decodeURIComponent(h); } catch (e) {}
+  const j = juegos.find(x => x._slug === h);
+  if (j && j !== juegoAbierto) abrirDetalle(j);
+}
+let juegoAbierto = null;
+
 function abrirDetalle(j) {
+  const dlg = $("detalle");
+  if (dlg.open) dlg.close();
+  juegoAbierto = j;
   const c = $("detalle-contenido"); c.replaceChildren();
-  c.append(el("button", { class: "btn sec cerrar", type: "button", text: "Cerrar", onclick: () => $("detalle").close() }));
+  c.append(el("button", { class: "btn sec cerrar", type: "button", text: "Cerrar", onclick: () => dlg.close() }));
   c.append(el("h3", { text: j.titulo }));
   const meta = [j.plataforma, j.estado, j.fecha].filter(Boolean).join(" · ");
   c.append(el("div", { class: "meta", text: meta }));
   if (j.etiquetas) c.append(el("div", { class: "meta", text: "Etiquetas: " + j.etiquetas }));
+  if ((j.resena || "").trim()) c.append(el("p", { class: "resena", text: j.resena.trim() }));
+
+  const copiar = el("button", { class: "btn sec", type: "button", text: "🔗 Copiar enlace" });
+  copiar.addEventListener("click", async () => {
+    const url = enlaceJuego(j);
+    try { await navigator.clipboard.writeText(url); copiar.textContent = "✔ Enlace copiado"; }
+    catch (e) { window.prompt("Copia este enlace:", url); }
+    setTimeout(() => { copiar.textContent = "🔗 Copiar enlace"; }, 2000);
+  });
+  c.append(el("div", { class: "acciones" }, [copiar]));
 
   const lista = urlPlaylist(j.playlist);
   const vids = parseVideos(j.videos);
@@ -655,7 +838,8 @@ function abrirDetalle(j) {
     c.append(el("h4", { text: lista ? "Otros vídeos" : "Vídeos" }));
     vids.forEach(v => c.append(filaVideo(v.titulo, v.url)));
   }
-  $("detalle").showModal();
+  try { history.replaceState(null, "", "#" + j._slug); } catch (e) {}
+  dlg.showModal();
 }
 
 /* Fila con título y botones "Ver aquí" (si se puede incrustar) y "Abrir" */
@@ -696,6 +880,78 @@ function urlPlaylist(s) {
 }
 
 /* --- Inicio --- */
+/* --- Secciones opcionales: aparecen solo si las configuras --- */
+function mostrarSeccion(id, etiqueta) {
+  $(id).hidden = false;
+  $("tema").before(el("a", { class: "item", href: "#" + id, text: etiqueta }));
+}
+
+function pintarVotacion() {
+  const v = CONFIG.votacion || {};
+  let u; try { u = new URL(v.url); } catch (e) { return; }
+  if (u.protocol !== "https:" || u.hostname !== "docs.google.com" || !u.pathname.startsWith("/forms/")) return;
+  const abrir = new URL(u.href); abrir.searchParams.delete("embedded");
+  u.searchParams.set("embedded", "true");
+  $("votacion-titulo").textContent = v.titulo || "Tú decides";
+  $("votacion-sub").textContent = v.texto || "";
+  $("votacion-iframe").src = u.href;
+  $("votacion-abrir").href = abrir.href;
+  mostrarSeccion("votacion", "Votación");
+}
+
+function srcDiscord() {
+  const tema = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+  return "https://discord.com/widget?id=" + encodeURIComponent(CONFIG.discord.serverId) + "&theme=" + tema;
+}
+function actualizarTemaDiscord() {
+  const f = $("discord-iframe");
+  if (f && f.dataset.activo) f.src = srcDiscord();
+}
+function pintarComunidad() {
+  const d = CONFIG.discord || {};
+  let hay = false;
+  if (/^\d{15,22}$/.test(d.serverId || "")) {
+    const f = $("discord-iframe"); f.dataset.activo = "1"; f.src = srcDiscord(); f.hidden = false;
+    $("com-discord").hidden = false; hay = true;
+  }
+  if (d.invite && safeUrl(d.invite) && ["discord.gg", "discord.com"].includes(new URL(d.invite).hostname)) {
+    $("discord-invite").href = d.invite; $("discord-invite").hidden = false;
+    $("com-discord").hidden = false; hay = true;
+  }
+  if ((CONFIG.normas || []).length) {
+    CONFIG.normas.forEach(n => $("normas-lista").append(el("li", { text: n })));
+    $("com-normas").hidden = false; hay = true;
+  }
+  if ((CONFIG.comandos || []).length) {
+    CONFIG.comandos.forEach(c => $("comandos-body").append(
+      el("tr", {}, [el("td", {}, [el("code", { text: c.cmd })]), el("td", { text: c.texto })])));
+    $("com-comandos").hidden = false; hay = true;
+  }
+  if (hay) mostrarSeccion("comunidad", "Comunidad");
+}
+
+function pintarSetup() {
+  const items = CONFIG.setup || [];
+  if (!items.length) return;
+  items.forEach(x => $("setup-lista").append(el("div", { class: "gusto" }, [
+    x.categoria ? el("div", { class: "cat", text: x.categoria }) : "",
+    el("h3", { text: x.nombre }),
+    x.detalle ? el("p", { text: x.detalle }) : "",
+    (x.url && safeUrl(x.url)) ? el("a", { href: x.url, target: "_blank", rel: "noopener", text: "Ver producto" }) : ""
+  ])));
+  mostrarSeccion("setup", "Setup");
+}
+
+/* Estadísticas de visitas sin cookies (GoatCounter) */
+function cargarEstadisticas() {
+  const c = (CONFIG.goatcounter || "").trim();
+  if (!/^[a-z0-9-]+$/i.test(c)) return;
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://gc.zgo.at/count.js";
+  s.dataset.goatcounter = "https://" + c + ".goatcounter.com/count";
+  document.head.append(s);
+}
+
 async function iniciar() {
   pintarPortada();
 
@@ -708,13 +964,28 @@ async function iniciar() {
     juegos = DEMO;
     $("aviso-demo").append(el("div", { class: "aviso", text: "Mostrando juegos de ejemplo. Configura sheetCsvUrl para usar tu hoja de Google." }));
   }
+  asignarSlugs();
   opciones($("f-plataforma"), juegos.map(g => g.plataforma));
   opciones($("f-estado"), juegos.map(g => g.estado));
-  ["buscar", "f-plataforma", "f-estado", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
-  pintarStats();
+  opcionesAnio();
+  ["buscar", "f-plataforma", "f-estado", "f-anio", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
   filtrar();
+  pintarAhora();
+
+  pintarVotacion();
+  pintarComunidad();
+  pintarSetup();
+  cargarEstadisticas();
+
+  abrirDesdeHash();
+  window.addEventListener("hashchange", abrirDesdeHash);
 }
 $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) $("detalle").close(); });
+$("detalle").addEventListener("close", () => {
+  if ($("detalle").open) return; // se está abriendo otro juego
+  juegoAbierto = null;
+  try { history.replaceState(null, "", "#juegos"); } catch (e) {}
+});
 iniciar();
 </script>
 </body>
