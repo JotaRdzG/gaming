@@ -197,28 +197,31 @@
   }
   .filtros input { flex: 1 1 200px; }
 
-  /* Tarjetas */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+  /* Tarjetas (horizontales, estilo foro de Discord) */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
   .card {
     background: var(--panel); border-radius: var(--radius); overflow: hidden;
     cursor: pointer; border: 1px solid var(--panel-2); transition: transform .15s, border-color .15s;
-    text-align: left; color: inherit; padding: 0; font: inherit;
+    text-align: left; color: inherit; padding: 12px; font: inherit; display: block; width: 100%;
   }
   .card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px var(--hover-glow); outline: none; }
+  .card h3 { margin: 0 0 10px; font-size: 1.05rem; padding: 0 2px; }
   .cover {
-    aspect-ratio: 9 / 16; background: var(--cover);
+    position: relative; aspect-ratio: 460 / 215; background: var(--cover); border-radius: 10px; overflow: hidden;
     display: grid; place-items: center; font-size: 3rem; font-weight: 800; color: var(--accent-2);
   }
   .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .info { padding: 10px 12px 12px; }
-  .info h3 { margin: 0 0 4px; font-size: 1rem; }
-  .meta { color: var(--muted); font-size: .8rem; }
-  .badge {
-    display: inline-block; font-size: .72rem; padding: 2px 8px; border-radius: 999px;
-    background: var(--panel-2); margin-top: 6px;
+  .cover::after {
+    content: ""; position: absolute; inset: auto 0 0 0; height: 55%; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.75), transparent);
   }
-  .badge.jugando { color: var(--warn); }
-  .badge.terminado { color: var(--ok); }
+  .chips { position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+  .chipj {
+    font-size: .78rem; font-weight: 600; color: #fff; padding: 5px 12px; border-radius: 999px;
+    background: rgba(20,26,46,.72); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.14);
+  }
+  .chipj.jugando { color: var(--warn); }
+  .chipj.terminado { color: #5be3a6; }
   .vacio-lista { color: var(--muted); padding: 30px 0; text-align: center; }
   .aviso {
     background: var(--aviso-bg); color: var(--warn); border-radius: 10px;
@@ -386,7 +389,7 @@ function safeUrl(u) {
 /* Devuelve la URL de la carátula de un juego:
    1) columna "portada": una URL completa o una ruta del repositorio (ej. img/fortnite.jpg)
    2) si no hay, y la columna "steam" tiene el número de la tienda de Steam, la de Steam
-   3) si no, devuelve "" y se muestra la inicial del juego */
+   3) si no, devuelve [] y se muestra la inicial del juego */
 function urlPortada(j) {
   const lista = [];
   const p = (j.portada || "").trim();
@@ -399,10 +402,9 @@ function urlPortada(j) {
   const id = (j.steam || "").trim();
   if (/^\d+$/.test(id)) {
     const base = "https://cdn.akamai.steamstatic.com/steam/apps/" + id + "/";
-    lista.push({ src: base + "library_600x900.jpg", ajuste: "cover" });
-    lista.push({ src: base + "library_600x900_2x.jpg", ajuste: "cover" });
-    // Último recurso: imagen horizontal de la tienda, entera y centrada
-    lista.push({ src: base + "header.jpg", ajuste: "contain" });
+    lista.push({ src: base + "header.jpg", ajuste: "cover" });
+    lista.push({ src: base + "capsule_616x353.jpg", ajuste: "cover" });
+    lista.push({ src: base + "library_hero.jpg", ajuste: "cover" });
   }
   return lista;
 }
@@ -620,7 +622,7 @@ function pintarGrid(lista) {
       let i = 0;
       const img = el("img", { alt: "Carátula de " + j.titulo, loading: "lazy" });
       const probar = () => {
-        if (i >= candidatos.length) { cover.replaceChildren(); cover.textContent = inicial; return; }
+        if (i >= candidatos.length) { img.remove(); cover.prepend(el("span", { text: inicial })); return; }
         const c = candidatos[i++];
         img.style.objectFit = c.ajuste;
         img.src = c.src;
@@ -630,13 +632,20 @@ function pintarGrid(lista) {
       cover.append(img);
       probar();
     } else cover.textContent = inicial;
-    const meta = [j.plataforma].filter(Boolean).join(" · ");
-    const info = el("div", { class: "info" }, [
-      el("h3", { text: j.titulo }),
-      el("div", { class: "meta", text: meta }),
-      j.estado ? el("span", { class: "badge " + claseEstado(j.estado), text: j.estado }) : ""
-    ]);
-    g.append(el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [cover, info]));
+    // Etiquetas sobre la imagen: plataforma, año, estado y etiquetas; si hay más de 3, "+N"
+    const anio = ((j.fecha || "").match(/\d{4}/) || [""])[0];
+    const extra = (j.etiquetas || "").split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+    const todas = [
+      j.plataforma ? { t: j.plataforma } : null,
+      anio ? { t: anio } : null,
+      j.estado ? { t: j.estado, c: claseEstado(j.estado) } : null,
+      ...extra.map(t => ({ t }))
+    ].filter(Boolean);
+    const chips = el("div", { class: "chips" });
+    todas.slice(0, 3).forEach(x => chips.append(el("span", { class: "chipj" + (x.c ? " " + x.c : ""), text: x.t })));
+    if (todas.length > 3) chips.append(el("span", { class: "chipj", text: "+" + (todas.length - 3) }));
+    cover.append(chips);
+    g.append(el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo }), cover]));
   });
 }
 
