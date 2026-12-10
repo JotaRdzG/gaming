@@ -452,6 +452,8 @@ function embedSrc(url) {
     const u = new URL(url);
     const h = u.hostname.replace(/^www\./, "");
     if (h === "youtube.com" || h === "m.youtube.com") {
+      const lista = u.searchParams.get("list");
+      if (u.pathname === "/playlist" && lista) return "https://www.youtube-nocookie.com/embed/videoseries?list=" + encodeURIComponent(lista);
       const v = u.searchParams.get("v");
       if (u.pathname === "/watch" && v) return "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v);
       const m = u.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/);
@@ -604,29 +606,59 @@ function abrirDetalle(j) {
   c.append(el("div", { class: "meta", text: meta }));
   if (j.etiquetas) c.append(el("div", { class: "meta", text: "Etiquetas: " + j.etiquetas }));
 
-  c.append(el("h4", { text: "Vídeos" }));
+  const lista = urlPlaylist(j.playlist);
   const vids = parseVideos(j.videos);
-  if (!vids.length) c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
-  vids.forEach(v => {
-    const cont = el("div");
-    const src = embedSrc(v.url);
-    const botones = el("div", { class: "row", style: "margin:0" });
-    if (src) {
-      let abierto = null;
-      botones.append(el("button", {
-        class: "btn", type: "button", text: "▶ Ver aquí",
-        onclick: (ev) => {
-          if (abierto) { abierto.remove(); abierto = null; ev.target.textContent = "▶ Ver aquí"; return; }
-          abierto = el("div", { class: "embed" }, [el("iframe", { src, allowfullscreen: "true", title: v.titulo })]);
-          cont.append(abierto); ev.target.textContent = "Ocultar";
-        }
-      }));
-    }
-    botones.append(el("a", { class: "btn sec", href: v.url, target: "_blank", rel: "noopener", text: "Abrir" }));
-    cont.prepend(el("div", { class: "video-item" }, [el("span", { text: v.titulo }), botones]));
-    c.append(cont);
-  });
+
+  if (!lista && !vids.length) {
+    c.append(el("h4", { text: "Vídeos" }));
+    c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
+  }
+  if (lista) {
+    c.append(el("h4", { text: "Lista de reproducción" }));
+    c.append(filaVideo("Todos los vídeos de " + j.titulo, lista));
+  }
+  if (vids.length) {
+    c.append(el("h4", { text: lista ? "Otros vídeos" : "Vídeos" }));
+    vids.forEach(v => c.append(filaVideo(v.titulo, v.url)));
+  }
   $("detalle").showModal();
+}
+
+/* Fila con título y botones "Ver aquí" (si se puede incrustar) y "Abrir" */
+function filaVideo(titulo, url) {
+  const cont = el("div");
+  const src = embedSrc(url);
+  const botones = el("div", { class: "row", style: "margin:0" });
+  if (src) {
+    let abierto = null;
+    botones.append(el("button", {
+      class: "btn", type: "button", text: "▶ Ver aquí",
+      onclick: (ev) => {
+        if (abierto) { abierto.remove(); abierto = null; ev.target.textContent = "▶ Ver aquí"; return; }
+        abierto = el("div", { class: "embed" }, [el("iframe", { src, allowfullscreen: "true", title: titulo })]);
+        cont.append(abierto); ev.target.textContent = "Ocultar";
+      }
+    }));
+  }
+  botones.append(el("a", { class: "btn sec", href: url, target: "_blank", rel: "noopener", text: "Abrir" }));
+  cont.prepend(el("div", { class: "video-item" }, [el("span", { text: titulo }), botones]));
+  return cont;
+}
+
+/* Acepta la URL de una lista de YouTube o solo su identificador (empieza por PL, UU...) */
+function urlPlaylist(s) {
+  s = (s || "").trim();
+  if (!s) return "";
+  if (/^(PL|UU|OL|FL|LL)[\w-]{10,}$/.test(s)) return "https://www.youtube.com/playlist?list=" + s;
+  try {
+    const u = new URL(s);
+    const id = u.searchParams.get("list");
+    const h = u.hostname.replace(/^www\./, "");
+    if ((u.protocol === "https:" || u.protocol === "http:") && (h === "youtube.com" || h === "m.youtube.com") && id) {
+      return "https://www.youtube.com/playlist?list=" + encodeURIComponent(id);
+    }
+  } catch (e) {}
+  return "";
 }
 
 /* --- Enlaces --- */
