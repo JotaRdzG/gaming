@@ -256,7 +256,6 @@
     <a class="item" href="#inicio">Inicio</a>
     <a class="item" href="#directo">Directo</a>
     <a class="item" href="#juegos">Juegos</a>
-    <a class="item" href="#enlaces">Enlaces</a>
     <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
   </div>
 </nav>
@@ -311,11 +310,6 @@
       </select>
     </div>
     <div class="grid" id="grid"></div>
-  </section>
-
-  <section id="enlaces">
-    <h2>Dónde encontrarme</h2>
-    <div class="row" id="lista-enlaces"></div>
   </section>
 
 </main>
@@ -394,16 +388,23 @@ function safeUrl(u) {
    2) si no hay, y la columna "steam" tiene el número de la tienda de Steam, la de Steam
    3) si no, devuelve "" y se muestra la inicial del juego */
 function urlPortada(j) {
+  const lista = [];
   const p = (j.portada || "").trim();
   if (p) {
     try {
       const u = new URL(p, location.href);
-      if (u.protocol === "https:" || u.protocol === "http:") return u.href;
+      if (u.protocol === "https:" || u.protocol === "http:") lista.push({ src: u.href, ajuste: "cover" });
     } catch (e) {}
   }
   const id = (j.steam || "").trim();
-  if (/^\d+$/.test(id)) return "https://cdn.akamai.steamstatic.com/steam/apps/" + id + "/library_600x900.jpg";
-  return "";
+  if (/^\d+$/.test(id)) {
+    const base = "https://cdn.akamai.steamstatic.com/steam/apps/" + id + "/";
+    lista.push({ src: base + "library_600x900.jpg", ajuste: "cover" });
+    lista.push({ src: base + "library_600x900_2x.jpg", ajuste: "cover" });
+    // Último recurso: imagen horizontal de la tienda, entera y centrada
+    lista.push({ src: base + "header.jpg", ajuste: "contain" });
+  }
+  return lista;
 }
 
 /* --- Botones de redes sociales (color y logo de cada una) --- */
@@ -614,12 +615,20 @@ function pintarGrid(lista) {
   lista.forEach(j => {
     const cover = el("div", { class: "cover" });
     const inicial = (j.titulo || "?").charAt(0).toUpperCase();
-    const src = urlPortada(j);
-    if (src) {
-      const img = el("img", { src, alt: "Carátula de " + j.titulo, loading: "lazy" });
-      // Si la imagen no carga (enlace roto), se muestra la inicial del juego
-      img.addEventListener("error", () => { cover.replaceChildren(); cover.textContent = inicial; });
+    const candidatos = urlPortada(j);
+    if (candidatos.length) {
+      let i = 0;
+      const img = el("img", { alt: "Carátula de " + j.titulo, loading: "lazy" });
+      const probar = () => {
+        if (i >= candidatos.length) { cover.replaceChildren(); cover.textContent = inicial; return; }
+        const c = candidatos[i++];
+        img.style.objectFit = c.ajuste;
+        img.src = c.src;
+      };
+      // Si una imagen no carga, se prueba la siguiente; si no queda ninguna, la inicial del juego
+      img.addEventListener("error", probar);
       cover.append(img);
+      probar();
     } else cover.textContent = inicial;
     const meta = [j.plataforma].filter(Boolean).join(" · ");
     const info = el("div", { class: "info" }, [
@@ -694,17 +703,9 @@ function urlPlaylist(s) {
   return "";
 }
 
-/* --- Enlaces --- */
-function pintarEnlaces() {
-  CONFIG.enlaces.forEach(e => {
-    if (safeUrl(e.url)) $("lista-enlaces").append(botonRed(e, "btn"));
-  });
-}
-
 /* --- Inicio --- */
 async function iniciar() {
   pintarPortada();
-  pintarEnlaces();
 
   if (CONFIG.sheetCsvUrl) {
     try { juegos = (await cargarCSV(CONFIG.sheetCsvUrl)).filter(g => g.titulo); }
