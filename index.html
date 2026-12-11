@@ -386,9 +386,9 @@ const CONFIG = {
 
 /* Juegos de ejemplo (solo se usan si sheetCsvUrl está vacío) */
 const DEMO = [
-  { titulo: "Fortnite", plataforma: "PC", estado: "Jugando", nota: "8", fecha: "2026-11-20", horas: "300", etiquetas: "Battle Royale", portada: "", videos: "Ejemplo de vídeo|https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
-  { titulo: "Juego de ejemplo", plataforma: "PC", estado: "Terminado", nota: "9", fecha: "2026-10-05", horas: "25", etiquetas: "Aventura", portada: "", videos: "" },
-  { titulo: "Otro juego", plataforma: "PS5", estado: "Pendiente", nota: "", fecha: "", horas: "", etiquetas: "", portada: "", videos: "" }
+  { titulo: "Fortnite", plataforma: "PC", estado: "Jugando", nota: "8", fecha: "2026-11-20", horas: "300", etiquetas: "Battle Royale", portada: "" },
+  { titulo: "Juego de ejemplo", plataforma: "PC", estado: "Terminado", nota: "9", fecha: "2026-10-05", horas: "25", etiquetas: "Aventura", portada: "" },
+  { titulo: "Otro juego", plataforma: "PS5", estado: "Pendiente", nota: "", fecha: "", horas: "", etiquetas: "", portada: "" }
 ];
 
 /* =========================================================
@@ -505,14 +505,6 @@ async function cargarCSV(url) {
 }
 
 /* --- Vídeos --- */
-function parseVideos(s) {
-  return (s || "").split(/[;\n]+/).map(x => x.trim()).filter(Boolean).map(x => {
-    const p = x.split("|");
-    const url = (p.length > 1 ? p[p.length - 1] : p[0]).trim();
-    const titulo = p.length > 1 ? p.slice(0, -1).join("|").trim() : url;
-    return { titulo, url };
-  }).filter(v => safeUrl(v.url));
-}
 function embedSrc(url) {
   try {
     const u = new URL(url);
@@ -618,8 +610,8 @@ function anioDe(j) { const m = (j.fecha || "").match(/\d{4}/); return m ? m[0] :
 function pintarStats() {
   const an = $("f-anio").value;
   const base = an ? juegos.filter(g => anioDe(g) === an) : juegos;
-  // Juegos que tienen vídeos: una lista de reproducción o vídeos sueltos
-  const conVideos = base.filter(g => urlPlaylist(g.playlist) || parseVideos(g.videos).length).length;
+  // Juegos que tienen lista de reproducción
+  const conVideos = base.filter(g => urlPlaylist(g.playlist)).length;
   const datos = [
     [base.length, "Juegos"],
     [base.filter(g => claseEstado(g.estado) === "terminado").length, "Terminados"],
@@ -751,20 +743,9 @@ function abrirDetalle(j) {
   c.append(el("div", { class: "acciones" }, [copiar]));
 
   const lista = urlPlaylist(j.playlist);
-  const vids = parseVideos(j.videos);
-
-  if (!lista && !vids.length) {
-    c.append(el("h4", { text: "Vídeos" }));
-    c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
-  }
-  if (lista) {
-    c.append(el("h4", { text: "Lista de reproducción" }));
-    c.append(filaVideo("Todos los vídeos de " + j.titulo, lista));
-  }
-  if (vids.length) {
-    c.append(el("h4", { text: lista ? "Otros vídeos" : "Vídeos" }));
-    vids.forEach(v => c.append(filaVideo(v.titulo, v.url)));
-  }
+  c.append(el("h4", { text: "Vídeos" }));
+  if (lista) c.append(filaVideo("Todos los vídeos de " + j.titulo, lista));
+  else c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
   try { history.replaceState(null, "", "#" + j._slug); } catch (e) {}
   dlg.showModal();
 }
