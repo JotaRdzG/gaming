@@ -1954,7 +1954,11 @@ function pintarAhora() {
     if (sig.length > 8) $("ahora-siguiente").append(el("span", { class: "mas", text: "y " + (sig.length - 8) + " más en la biblioteca" }));
     $("ahora-s").hidden = false;
   }
-  window.observarAnimaciones();
+  
+  // NUEVO: Pequeño retraso para asegurar que el navegador ya ha pintado el contenedor
+  setTimeout(() => {
+    window.observarAnimaciones();
+  }, 100);
 }
 
 /* --- Enlaces directos: cada juego tiene su propia dirección (#nombre-del-juego) --- */
