@@ -287,6 +287,17 @@
   .nota p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
   .nota.extra { display: none; }
   .mostrando-todo .nota.extra { display: block; }
+
+  /* Animación de entrada para tarjetas */
+  .animar {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  }
+  .animar.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
 </style>
   <script type="application/ld+json">
 {
