@@ -266,19 +266,6 @@
   .mas { color: var(--muted); font-size: .9rem; align-self: center; }
   .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
   .resena { white-space: pre-line; margin: 14px 0 0; line-height: 1.6; }
-  .form-embed iframe { display: block; width: 100%; height: 760px; border: 1px solid var(--panel-2); border-radius: var(--radius); background: #fff; }
-  .com-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
-  .com-box { background: var(--panel); border: 1px solid var(--panel-2); border-radius: var(--radius); padding: 18px; }
-  .com-box h3 { margin: 0 0 12px; font-size: 1.05rem; }
-  .com-box ol { margin: 0; padding-left: 20px; }
-  .com-box li { margin: 0 0 8px; color: var(--text); }
-  .com-box iframe { display: block; width: 100%; height: 500px; border: 0; border-radius: 10px; }
-  .com-box table { width: 100%; border-collapse: collapse; }
-  .com-box td { padding: 8px 6px; border-bottom: 1px solid var(--panel-2); vertical-align: top; font-size: .92rem; }
-  .com-box tr:last-child td { border-bottom: 0; }
-  .com-box code { color: var(--amber); font-weight: 700; }
-  .gusto .cat { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); font-weight: 700; }
-  .gusto a { display: inline-block; margin-top: 8px; font-size: .9rem; }
 </style>
 </head>
 <body>
@@ -353,39 +340,6 @@
     <div class="grid" id="grid"></div>
   </section>
 
-  <section id="votacion" hidden>
-    <h2 id="votacion-titulo">Tú decides</h2>
-    <p class="sub" id="votacion-sub"></p>
-    <div class="form-embed"><iframe id="votacion-iframe" title="Votación de la comunidad" loading="lazy"></iframe></div>
-    <div class="row"><a class="btn sec" id="votacion-abrir" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>
-  </section>
-
-  <section id="comunidad" hidden>
-    <h2>Comunidad</h2>
-    <div class="com-grid">
-      <div class="com-box" id="com-discord" hidden>
-        <h3>Discord</h3>
-        <iframe id="discord-iframe" title="Servidor de Discord" hidden
-          sandbox="allow-popups allow-popups-to-escape-sandbox allow-same-origin allow-scripts"></iframe>
-        <div class="row"><a class="btn" id="discord-invite" target="_blank" rel="noopener" hidden>Unirme al Discord</a></div>
-      </div>
-      <div class="com-box" id="com-normas" hidden>
-        <h3>Normas del chat</h3>
-        <ol id="normas-lista"></ol>
-      </div>
-      <div class="com-box" id="com-comandos" hidden>
-        <h3>Comandos</h3>
-        <table><tbody id="comandos-body"></tbody></table>
-      </div>
-    </div>
-  </section>
-
-  <section id="setup" hidden>
-    <h2>Mi setup</h2>
-    <p class="sub">El equipo y los programas con los que hago directos.</p>
-    <div class="gustos" id="setup-lista"></div>
-  </section>
-
 </main>
 
 <footer>JotaRdzG</footer>
@@ -421,33 +375,6 @@ const CONFIG = {
   // (en minúsculas y sin tildes: "pendiente", "biblioteca"...)
   estadosJugando: ["jugando"],
   estadosSiguiente: ["pendiente", "biblioteca"],
-
-  // Votación de la comunidad: pega el enlace de tu formulario de Google
-  // (el que termina en /viewform). Si lo dejas vacío, la sección no aparece.
-  votacion: {
-    url: "",
-    titulo: "Tú decides",
-    texto: "Vota qué juego quieres que juegue a continuación."
-  },
-
-  // Comunidad: ID del servidor de Discord (Ajustes del servidor > Widget > activar),
-  // enlace de invitación y normas. Lo que dejes vacío no se muestra.
-  discord: { serverId: "", invite: "" },
-  normas: [
-    "Respeto ante todo: nada de insultos, acoso ni discriminación.",
-    "Sin spam ni publicidad, y no pongas enlaces sin permiso.",
-    "No hagas spoilers de los juegos sin avisar.",
-    "Haz caso a los moderadores."
-  ],
-  // Ejemplo: { cmd: "!ahorcado", texto: "Empieza una partida de ahorcado" }
-  comandos: [],
-
-  // Mi setup. Ejemplo: { categoria: "Micrófono", nombre: "Modelo", detalle: "Para qué lo uso", url: "https://..." }
-  setup: [],
-
-  // Estadísticas de visitas (GoatCounter): escribe aquí el código de tu cuenta
-  // (si tu panel es miusuario.goatcounter.com, el código es "miusuario").
-  goatcounter: "",
 
   enlaces: [
     { texto: "Twitch",   red: "twitch",   url: "https://www.twitch.tv/JotaRdzG" },
@@ -536,7 +463,6 @@ function botonRed(e, clase) {
 function aplicarTema(t, guardar) {
   document.documentElement.setAttribute("data-theme", t);
   $("tema").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo oscuro";
-  actualizarTemaDiscord();
   if (guardar) { try { localStorage.setItem("tema", t); } catch (e) {} }
 }
 $("tema").addEventListener("click", () => {
@@ -880,78 +806,6 @@ function urlPlaylist(s) {
 }
 
 /* --- Inicio --- */
-/* --- Secciones opcionales: aparecen solo si las configuras --- */
-function mostrarSeccion(id, etiqueta) {
-  $(id).hidden = false;
-  $("tema").before(el("a", { class: "item", href: "#" + id, text: etiqueta }));
-}
-
-function pintarVotacion() {
-  const v = CONFIG.votacion || {};
-  let u; try { u = new URL(v.url); } catch (e) { return; }
-  if (u.protocol !== "https:" || u.hostname !== "docs.google.com" || !u.pathname.startsWith("/forms/")) return;
-  const abrir = new URL(u.href); abrir.searchParams.delete("embedded");
-  u.searchParams.set("embedded", "true");
-  $("votacion-titulo").textContent = v.titulo || "Tú decides";
-  $("votacion-sub").textContent = v.texto || "";
-  $("votacion-iframe").src = u.href;
-  $("votacion-abrir").href = abrir.href;
-  mostrarSeccion("votacion", "Votación");
-}
-
-function srcDiscord() {
-  const tema = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
-  return "https://discord.com/widget?id=" + encodeURIComponent(CONFIG.discord.serverId) + "&theme=" + tema;
-}
-function actualizarTemaDiscord() {
-  const f = $("discord-iframe");
-  if (f && f.dataset.activo) f.src = srcDiscord();
-}
-function pintarComunidad() {
-  const d = CONFIG.discord || {};
-  let hay = false;
-  if (/^\d{15,22}$/.test(d.serverId || "")) {
-    const f = $("discord-iframe"); f.dataset.activo = "1"; f.src = srcDiscord(); f.hidden = false;
-    $("com-discord").hidden = false; hay = true;
-  }
-  if (d.invite && safeUrl(d.invite) && ["discord.gg", "discord.com"].includes(new URL(d.invite).hostname)) {
-    $("discord-invite").href = d.invite; $("discord-invite").hidden = false;
-    $("com-discord").hidden = false; hay = true;
-  }
-  if ((CONFIG.normas || []).length) {
-    CONFIG.normas.forEach(n => $("normas-lista").append(el("li", { text: n })));
-    $("com-normas").hidden = false; hay = true;
-  }
-  if ((CONFIG.comandos || []).length) {
-    CONFIG.comandos.forEach(c => $("comandos-body").append(
-      el("tr", {}, [el("td", {}, [el("code", { text: c.cmd })]), el("td", { text: c.texto })])));
-    $("com-comandos").hidden = false; hay = true;
-  }
-  if (hay) mostrarSeccion("comunidad", "Comunidad");
-}
-
-function pintarSetup() {
-  const items = CONFIG.setup || [];
-  if (!items.length) return;
-  items.forEach(x => $("setup-lista").append(el("div", { class: "gusto" }, [
-    x.categoria ? el("div", { class: "cat", text: x.categoria }) : "",
-    el("h3", { text: x.nombre }),
-    x.detalle ? el("p", { text: x.detalle }) : "",
-    (x.url && safeUrl(x.url)) ? el("a", { href: x.url, target: "_blank", rel: "noopener", text: "Ver producto" }) : ""
-  ])));
-  mostrarSeccion("setup", "Setup");
-}
-
-/* Estadísticas de visitas sin cookies (GoatCounter) */
-function cargarEstadisticas() {
-  const c = (CONFIG.goatcounter || "").trim();
-  if (!/^[a-z0-9-]+$/i.test(c)) return;
-  const s = document.createElement("script");
-  s.async = true; s.src = "https://gc.zgo.at/count.js";
-  s.dataset.goatcounter = "https://" + c + ".goatcounter.com/count";
-  document.head.append(s);
-}
-
 async function iniciar() {
   pintarPortada();
 
@@ -971,11 +825,6 @@ async function iniciar() {
   ["buscar", "f-plataforma", "f-estado", "f-anio", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
   filtrar();
   pintarAhora();
-
-  pintarVotacion();
-  pintarComunidad();
-  pintarSetup();
-  cargarEstadisticas();
 
   abrirDesdeHash();
   window.addEventListener("hashchange", abrirDesdeHash);
