@@ -374,7 +374,7 @@ const CONFIG = {
   // Qué estados de la hoja cuentan como "Jugando ahora" y "Lo siguiente"
   // (en minúsculas y sin tildes: "pendiente", "biblioteca"...)
   estadosJugando: ["jugando"],
-  estadosSiguiente: ["pendiente", "biblioteca"],
+  estadosSiguiente: ["siguiente"],
 
   enlaces: [
     { texto: "Twitch",   red: "twitch",   url: "https://www.twitch.tv/JotaRdzG" },
@@ -618,12 +618,13 @@ function anioDe(j) { const m = (j.fecha || "").match(/\d{4}/); return m ? m[0] :
 function pintarStats() {
   const an = $("f-anio").value;
   const base = an ? juegos.filter(g => anioDe(g) === an) : juegos;
-  const totalVideos = base.reduce((n, g) => n + parseVideos(g.videos).length, 0);
+  // Juegos que tienen vídeos: una lista de reproducción o vídeos sueltos
+  const conVideos = base.filter(g => urlPlaylist(g.playlist) || parseVideos(g.videos).length).length;
   const datos = [
     [base.length, "Juegos"],
     [base.filter(g => claseEstado(g.estado) === "terminado").length, "Terminados"],
     [base.filter(g => claseEstado(g.estado) === "jugando").length, "Jugando"],
-    [totalVideos, "Vídeos"]
+    [conVideos, "Con vídeos"]
   ];
   if (!an) {
     const y = String(new Date().getFullYear());
