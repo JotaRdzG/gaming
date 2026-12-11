@@ -999,9 +999,12 @@ async function cargarNoticias() {
   }
   // -----------------------------------------------------------
 
+  // Visibles: los vídeos de los últimos 7 días (si no hay ninguno, el más reciente). El resto, en "Ver anteriores".
   const lista = items.slice(0, 12);
-  lista.forEach((n, i) => $("noticias-lista").append(tarjetaNoticia(n, i >= 3)));
-  if (lista.length > 3) {
+  const reciente = n => n._f && (Date.now() - n._f.getTime()) / 86400000 <= 7;
+  let visibles = lista.filter(reciente).length || 1;
+  lista.forEach((n, i) => $("noticias-lista").append(tarjetaNoticia(n, i >= visibles)));
+  if (lista.length > visibles) {
     const b = $("noticias-mas");
     b.hidden = false;
     b.addEventListener("click", () => {
