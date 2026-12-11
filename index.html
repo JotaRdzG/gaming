@@ -266,6 +266,27 @@
   .mas { color: var(--muted); font-size: .9rem; align-self: center; }
   .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 0; }
   .resena { white-space: pre-line; margin: 14px 0 0; line-height: 1.6; }
+
+  /* ===== Novedades (vídeos nuevos de YouTube) ===== */
+  .noticias-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .nota {
+    display: block; background: var(--panel); border: 1px solid var(--panel-2); border-radius: var(--radius);
+    overflow: hidden; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s;
+  }
+  .nota:hover, .nota:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px var(--hover-glow); outline: none; }
+  .nota .mini { position: relative; aspect-ratio: 16 / 9; background: var(--cover); }
+  .nota .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .nota .mini::after {
+    content: "▶"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-size: 2.2rem; color: #fff; text-shadow: 0 2px 14px rgba(0,0,0,.7);
+  }
+  .nota .cuerpo { padding: 12px 14px 14px; }
+  .nota .fecha { font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 8px; min-height: 1.2em; }
+  .nota .nuevo { background: var(--amber); color: #17171f; font-weight: 800; font-size: .66rem; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; }
+  .nota h3 { margin: 6px 0 0; font-size: 1.02rem; line-height: 1.3; }
+  .nota p { margin: 6px 0 0; color: var(--muted); font-size: .9rem; }
+  .nota.extra { display: none; }
+  .mostrando-todo .nota.extra { display: block; }
 </style>
 </head>
 <body>
@@ -286,6 +307,12 @@
     <p class="lema" id="lema"></p>
     <p class="sobre" id="sobre"></p>
     <div class="row" id="botones"></div>
+
+    <div id="noticias" hidden>
+      <h2 class="gustos-titulo">Novedades</h2>
+      <div class="noticias-grid" id="noticias-lista"></div>
+      <div class="row"><button class="btn sec" id="noticias-mas" type="button" hidden>Ver anteriores</button></div>
+    </div>
 
     <div id="ahora-j" hidden>
       <h2 class="gustos-titulo">Jugando ahora</h2>
@@ -359,6 +386,10 @@ const CONFIG = {
   // URL del CSV publicado de tu hoja de Google (ver instrucciones).
   // Si lo dejas vacío, se muestran juegos de ejemplo.
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSG-KigbMP99PUSKyb8WUKf1OiT7IzujRoHco4NnTT8N5uNNYSleO009GmwnmLxID4h0WRNAxY4gtBu/pub?gid=617540258&single=true&output=csv",
+
+  // Novedades: CSV publicado de la pestaña "noticias" de tu hoja (la rellena n8n con cada vídeo nuevo).
+  // Si lo dejas vacío, la sección no aparece.
+  noticiasCsvUrl: "",
 
   // Texto de la portada (edítalo a tu gusto)
   portada: {
@@ -788,8 +819,85 @@ function urlPlaylist(s) {
 }
 
 /* --- Inicio --- */
+/* --- Novedades: cada vídeo nuevo de YouTube que añade n8n a la pestaña "noticias" --- */
+function idYoutube(url) {
+  try {
+    const u = new URL(url);
+    const h = u.hostname.replace(/^www\./, "");
+    if (h === "youtu.be") return u.pathname.slice(1).split("/")[0];
+    if (h === "youtube.com" || h === "m.youtube.com") {
+      if (u.pathname === "/watch") return u.searchParams.get("v") || "";
+      const m = u.pathname.match(/^\/(shorts|live|embed)\/([\w-]+)/);
+      if (m) return m[2];
+    }
+  } catch (e) {}
+  return "";
+}
+
+/* Acepta 2026-12-11, 2026-12-11T10:00:00Z y 11/12/2026 (formato de Google Sheets en español) */
+function fechaNoticia(f) {
+  f = (f || "").trim();
+  if (!f) return null;
+  let m = f.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = f.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  const d = new Date(f);
+  return isNaN(d) ? null : d;
+}
+
+function tarjetaNoticia(n, extra) {
+  const srcs = [
+    "https://i.ytimg.com/vi/" + n._id + "/maxresdefault.jpg",
+    "https://i.ytimg.com/vi/" + n._id + "/hqdefault.jpg"
+  ];
+  let k = 0;
+  const img = el("img", { alt: "", loading: "lazy" });
+  const siguiente = () => { if (k < srcs.length) img.src = srcs[k++]; };
+  img.addEventListener("error", siguiente);
+  // YouTube devuelve una imagen diminuta cuando no existe la versión grande
+  img.addEventListener("load", () => { if (img.naturalWidth <= 120) siguiente(); });
+  siguiente();
+
+  const dias = n._f ? (Date.now() - n._f.getTime()) / 86400000 : 999;
+  const esNuevo = dias >= -1 && dias <= 7;
+  const fecha = n._f ? n._f.toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : "";
+  const cuerpo = el("div", { class: "cuerpo" }, [
+    el("div", { class: "fecha" }, [esNuevo ? el("span", { class: "nuevo", text: "NUEVO" }) : "", fecha ? el("span", { text: fecha }) : ""]),
+    el("h3", { text: n.titulo }),
+    (n.texto || "").trim() ? el("p", { text: n.texto.trim() }) : ""
+  ]);
+  return el("a", { class: "nota" + (extra ? " extra" : ""), href: n.url, target: "_blank", rel: "noopener" },
+    [el("div", { class: "mini" }, [img]), cuerpo]);
+}
+
+async function cargarNoticias() {
+  if (!CONFIG.noticiasCsvUrl) return;
+  let filas;
+  try { filas = await cargarCSV(CONFIG.noticiasCsvUrl); } catch (e) { return; }
+  const ocultos = ["no", "false", "falso", "0"];
+  const items = filas
+    .map((f, i) => ({ ...f, _i: i, _id: idYoutube(f.url), _f: fechaNoticia(f.fecha) }))
+    .filter(f => f.titulo && safeUrl(f.url) && /^[\w-]{6,20}$/.test(f._id) && !ocultos.includes((f.visible || "").trim().toLowerCase()));
+  if (!items.length) return;
+  // Más reciente primero; a igualdad de fecha, la última fila añadida
+  items.sort((a, b) => ((b._f ? b._f.getTime() : 0) - (a._f ? a._f.getTime() : 0)) || (b._i - a._i));
+  const lista = items.slice(0, 12);
+  lista.forEach((n, i) => $("noticias-lista").append(tarjetaNoticia(n, i >= 3)));
+  if (lista.length > 3) {
+    const b = $("noticias-mas");
+    b.hidden = false;
+    b.addEventListener("click", () => {
+      const abierto = $("noticias-lista").classList.toggle("mostrando-todo");
+      b.textContent = abierto ? "Ver menos" : "Ver anteriores";
+    });
+  }
+  $("noticias").hidden = false;
+}
+
 async function iniciar() {
   pintarPortada();
+  cargarNoticias();
 
   if (CONFIG.sheetCsvUrl) {
     try { juegos = (await cargarCSV(CONFIG.sheetCsvUrl)).filter(g => g.titulo); }
