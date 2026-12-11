@@ -305,6 +305,9 @@
     opacity: 1;
     transform: translateY(0);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .animar { opacity: 1; transform: none; transition: none; }
+  }
 </style>
   <script type="application/ld+json">
 {
@@ -1046,6 +1049,8 @@ const observer = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
     if (entry.isIntersecting) {
       entry.target.classList.add("visible");
+      const t = entry.target;
+      setTimeout(() => t.classList.remove("animar", "visible"), 700); // devuelve el efecto al pasar el ratón
       observer.unobserve(entry.target); // Deja de observar una vez animado
     }
   });
