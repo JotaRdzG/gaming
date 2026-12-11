@@ -614,8 +614,14 @@ function cargarTwitch(canal) {
         muted: true,
         autoplay: true
       });
-      player.addEventListener(Twitch.Player.ONLINE, () => offline.classList.remove("visible"));
-      player.addEventListener(Twitch.Player.OFFLINE, () => offline.classList.add("visible"));
+      player.addEventListener(Twitch.Player.ONLINE, () => {
+        offline.classList.remove("visible");
+        document.title = "🔴 EN DIRECTO - " + CONFIG.nombre; // Título dinámico
+      });
+      player.addEventListener(Twitch.Player.OFFLINE, () => {
+        offline.classList.add("visible");
+        document.title = CONFIG.nombre; // Vuelve al título normal
+      });
     } catch (e) { reproductorSimple(); }
   };
   s.onerror = reproductorSimple;
@@ -731,13 +737,15 @@ function crearTarjeta(j) {
     cover.append(fondo, img);
     probar();
   } else cover.textContent = inicial;
-  return el("button", { class: "card", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]);
+  // Añadida la clase "animar"
+  return el("button", { class: "card animar", type: "button", onclick: () => abrirDetalle(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]);
 }
 
 function pintarGrid(lista) {
   const g = $("grid"); g.replaceChildren();
   if (!lista.length) { g.append(el("div", { class: "vacio-lista", text: "No hay juegos con esos filtros." })); return; }
   lista.forEach(j => g.append(crearTarjeta(j)));
+  window.observarAnimaciones(); // Activa las animaciones
 }
 
 /* --- Jugando ahora / Lo siguiente (salen solos de la columna "estado") --- */
@@ -790,7 +798,32 @@ function abrirDetalle(j) {
   c.append(el("h3", { text: j.titulo }));
   const meta = [j.plataforma, j.estado, j.fecha].filter(Boolean).join(" · ");
   c.append(el("div", { class: "meta", text: meta }));
-  if (j.etiquetas) c.append(el("div", { class: "meta", text: "Etiquetas: " + j.etiquetas }));
+  
+  // --- NUEVO: Filtro de etiquetas clicables ---
+  if (j.etiquetas) {
+    const contEtiquetas = el("div", { class: "meta" });
+    contEtiquetas.append(document.createTextNode("Etiquetas: "));
+    j.etiquetas.split(",").forEach(et => {
+      const tag = et.trim();
+      if (!tag) return;
+      const btn = el("button", { 
+        class: "chip", 
+        type: "button", 
+        text: tag, 
+        style: "margin-left:6px; font-size:0.8rem; padding: 2px 8px;",
+        onclick: () => {
+          $("detalle").close();
+          $("buscar").value = tag;
+          filtrar();
+          location.hash = "#juegos"; // Salta a la biblioteca
+        }
+      });
+      contEtiquetas.append(btn);
+    });
+    c.append(contEtiquetas);
+  }
+  // ------------------------------------------
+
   if ((j.resena || "").trim()) c.append(el("p", { class: "resena", text: j.resena.trim() }));
 
   const copiar = el("button", { class: "btn sec", type: "button", text: "🔗 Copiar enlace" });
@@ -896,7 +929,8 @@ function tarjetaNoticia(n, extra) {
     el("h3", { text: n.titulo }),
     (n.texto || "").trim() ? el("p", { text: n.texto.trim() }) : ""
   ]);
-  return el("a", { class: "nota" + (extra ? " extra" : ""), href: n.url, target: "_blank", rel: "noopener" },
+  // Añadida la clase "animar"
+  return el("a", { class: "nota animar" + (extra ? " extra" : ""), href: n.url, target: "_blank", rel: "noopener" },
     [el("div", { class: "mini" }, [img]), cuerpo]);
 }
 
@@ -911,6 +945,16 @@ async function cargarNoticias() {
   if (!items.length) return;
   // Más reciente primero; a igualdad de fecha, la última fila añadida
   items.sort((a, b) => ((b._f ? b._f.getTime() : 0) - (a._f ? a._f.getTime() : 0)) || (b._i - a._i));
+
+  // --- NUEVO: Actualizar Open Graph con el último vídeo ---
+  if (items.length > 0) {
+    const ultimo = items[0];
+    document.querySelector('meta[property="og:title"]').setAttribute("content", ultimo.titulo + " · JotaRdzG");
+    document.querySelector('meta[property="og:description"]').setAttribute("content", ultimo.texto || "Nuevo vídeo en el canal de JotaRdzG");
+    document.querySelector('meta[property="og:image"]').setAttribute("content", "https://i.ytimg.com/vi/" + ultimo._id + "/maxresdefault.jpg");
+  }
+  // -----------------------------------------------------------
+
   const lista = items.slice(0, 12);
   lista.forEach((n, i) => $("noticias-lista").append(tarjetaNoticia(n, i >= 3)));
   if (lista.length > 3) {
@@ -922,6 +966,7 @@ async function cargarNoticias() {
     });
   }
   $("noticias").hidden = false;
+  window.observarAnimaciones(); // Activa las animaciones
 }
 
 async function iniciar() {
@@ -954,6 +999,22 @@ $("detalle").addEventListener("close", () => {
   juegoAbierto = null;
   try { history.replaceState(null, "", "#juegos"); } catch (e) {}
 });
+
+// --- NUEVO: Observador para las animaciones ---
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add("visible");
+      observer.unobserve(entry.target); // Deja de observar una vez animado
+    }
+  });
+}, { threshold: 0.1 });
+
+window.observarAnimaciones = () => {
+  document.querySelectorAll('.animar:not(.visible)').forEach(el => observer.observe(el));
+};
+// ----------------------------------------------
+
 iniciar();
 </script>
 </body>
