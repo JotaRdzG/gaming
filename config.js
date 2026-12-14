@@ -5,6 +5,11 @@ const CONFIG = {
   // Tu usuario de Twitch (el que aparece en twitch.tv/TU_USUARIO)
   canalTwitch: "JotaRdzG",
 
+  // true: el reproductor de Twitch solo se carga cuando el visitante pulsa "Cargar el directo"
+  // (no se contacta con Twitch ni se guardan sus cookies hasta entonces, pero no se detecta si estás offline).
+  // false: se carga siempre y se muestra el banner OFFLINE automáticamente.
+  twitchAlPulsar: true,
+
   // URL del CSV publicado de tu hoja de Google (ver instrucciones).
   // Si lo dejas vacío, se muestran juegos de ejemplo.
   sheetCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSG-KigbMP99PUSKyb8WUKf1OiT7IzujRoHco4NnTT8N5uNNYSleO009GmwnmLxID4h0WRNAxY4gtBu/pub?gid=617540258&single=true&output=csv",

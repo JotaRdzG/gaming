@@ -10,3 +10,11 @@
       document.documentElement.setAttribute("data-theme", "dark");
     }
   })();
+
+/* Anti-clickjacking: si alguien mete la web dentro de otra, se oculta y se intenta salir del marco.
+   (GitHub Pages no permite la cabecera X-Frame-Options, así que es lo mejor que se puede hacer.) */
+(function () {
+  if (window.top === window.self) return;
+  document.documentElement.style.display = "none";
+  try { window.top.location.href = window.self.location.href; } catch (e) {}
+})();

@@ -29,7 +29,7 @@ function botonRed(e, clase) {
 }
 
 /* --- Reproductor de Twitch --- */
-function cargarTwitch(canal) {
+function cargarTwitchAhora(canal) {
   const destino = $("twitch-embed");
   const offline = $("offline");
 
@@ -66,6 +66,18 @@ function cargarTwitch(canal) {
   };
   s.onerror = reproductorSimple;
   document.head.append(s);
+}
+
+/* Con twitchAlPulsar, primero se muestra una tarjeta y el reproductor se carga al pulsar el botón */
+function cargarTwitch(canal) {
+  if (!CONFIG.twitchAlPulsar) return cargarTwitchAhora(canal);
+  const boton = el("button", { class: "btn", type: "button", text: "▶ Cargar el directo" });
+  boton.addEventListener("click", () => { $("twitch-embed").replaceChildren(); cargarTwitchAhora(canal); });
+  $("twitch-embed").replaceChildren(el("div", { class: "previo" }, [
+    el("h3", { text: "Directo de Twitch" }),
+    el("p", { text: "Pulsa para cargar el reproductor. Hasta entonces no se conecta con Twitch." }),
+    boton
+  ]));
 }
 
 /* --- Portada --- */

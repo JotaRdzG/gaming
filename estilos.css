@@ -1,3 +1,9 @@
+/* Tipografías alojadas en la propia web (sin Google Fonts): Chakra Petch para títulos, Inter para el texto */
+@font-face { font-family: "Chakra Petch"; font-weight: 500; font-style: normal; font-display: swap; src: url("fuentes/chakra-petch-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 600; font-style: normal; font-display: swap; src: url("fuentes/chakra-petch-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Chakra Petch"; font-weight: 700; font-style: normal; font-display: swap; src: url("fuentes/chakra-petch-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-style: normal; font-display: swap; src: url("fuentes/inter-latin-wght-normal.woff2") format("woff2"); }
+
     :root, :root[data-theme="dark"] {
     --bg: #0a0f1e;
     --panel: #111a30;
@@ -16,6 +22,8 @@
     --glow-2: rgba(255,176,32,.14);
     --hover-glow: rgba(61,123,255,.28);
     --radius: 14px;
+    --fuente-titulos: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+    --fuente-texto: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
     :root[data-theme="light"] {
     --bg: #f1f5fd;
@@ -41,7 +49,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--fuente-texto);
     line-height: 1.5;
     transition: background .2s, color .2s;
   }
@@ -285,3 +293,17 @@
   nav a.item.activo { color: var(--amber); font-weight: 700; }
   h1.pag { margin: 0 0 8px; font-size: 1.5rem; text-transform: uppercase; letter-spacing: .06em; padding-left: 14px; border-left: 4px solid var(--amber); }
   .pie-enlace { margin-top: 12px; }
+
+  /* Tipografía: títulos y botones con Chakra Petch, el resto con Inter */
+  button, input, select { font-family: inherit; }
+  h1, h2, h3, h4, .brand, .btn, .tema, .chip, .etiqueta, .stat b, nav a.item, .nuevo, .estado { font-family: var(--fuente-titulos); }
+  h1, h2, h3, .stat b { font-weight: 700; }
+
+  /* Directo: el reproductor de Twitch se carga solo al pulsar (CONFIG.twitchAlPulsar) */
+  .previo {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; text-align: center; padding: 20px; color: #ececf4;
+    background: radial-gradient(circle at 25% 20%, #3a1c8a 0%, #140c30 55%, #060914 100%);
+  }
+  .previo h3 { margin: 0; font-size: clamp(1.2rem, 3.5vw, 1.8rem); }
+  .previo p { margin: 0; color: #b8b8cc; max-width: 520px; font-size: .92rem; }
