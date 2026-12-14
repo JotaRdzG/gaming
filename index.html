@@ -136,9 +136,14 @@
     background: var(--panel); border: 1px solid var(--panel-2); border-left: 3px solid var(--amber);
     border-radius: var(--radius); padding: 18px;
   }
-  .gusto .icono { font-size: 1.9rem; line-height: 1; }
+  .gusto .icono { font-size: 1.9rem; line-height: 1; height: 2.1rem; }
   .gusto h3 { margin: 10px 0 4px; font-size: 1.05rem; }
   .gusto p { margin: 0; color: var(--muted); font-size: .92rem; }
+  button.gusto { font: inherit; color: inherit; text-align: left; width: 100%; cursor: pointer; transition: transform .15s, border-color .15s; }
+  button.gusto:hover, button.gusto:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 10px 30px var(--hover-glow); outline: none; }
+  .gusto .num { color: var(--amber); font-weight: 800; font-size: .9rem; margin: 0 0 6px; }
+  .gusto .ej { font-size: .85rem; }
+  .gusto .ver { display: block; margin-top: 10px; color: var(--accent-2); font-size: .82rem; font-weight: 700; }
   .sociales { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 26px; }
   .sociales .lbl { color: var(--muted); font-size: .9rem; margin-right: 4px; }
   .chip {
@@ -440,6 +445,24 @@ const CONFIG = {
       { icono: "🦇", nombre: "Superhéroes", detalle: "Los cuatro Batman Arkham y los Spider-Man de Insomniac, de principio a fin." },
       { icono: "🧟", nombre: "Zombis", detalle: "Dying Light, Dying Light 2 y Dead Island 2. Correr, parkour y cabezas que rodar." }
     ]
+  },
+
+  // "Lo que más juego" se calcula solo con la columna "etiquetas" de la hoja (los géneros con más juegos).
+  // Aquí eliges cuántas tarjetas salen y el icono/nombre de cada etiqueta (sin tildes ni mayúsculas).
+  // Si una etiqueta no está en la lista, sale con 🎮 y su nombre tal cual.
+  maxGeneros: 4,
+  generos: {
+    "aventura": { icono: "🗡️", nombre: "Aventura y acción" },
+    "terror": { icono: "😱", nombre: "Terror" },
+    "super heroe": { icono: "🦇", nombre: "Superhéroes" },
+    "zombies": { icono: "🧟", nombre: "Zombis" },
+    "sigilo": { icono: "🥷", nombre: "Sigilo" },
+    "rpg": { icono: "⚔️", nombre: "RPG" },
+    "suspense": { icono: "🔦", nombre: "Suspense" },
+    "hack slash": { icono: "🔥", nombre: "Hack and slash" },
+    "futbol": { icono: "⚽", nombre: "Fútbol" },
+    "battle royale": { icono: "🪂", nombre: "Battle Royale" },
+    "extraction shooter": { icono: "🎯", nombre: "Extraction shooter" }
   },
 
   // Qué estados de la hoja cuentan como "Jugando ahora" y "Lo siguiente"
@@ -759,6 +782,45 @@ function pintarGrid(lista) {
   window.observarAnimaciones(); // Activa las animaciones
 }
 
+/* --- Lo que más juego: se calcula con las etiquetas de la hoja; cada tarjeta filtra la biblioteca --- */
+function pintarGeneros() {
+  const norm = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const grupos = {};
+  juegos.forEach(j => {
+    const vistos = new Set();
+    (j.etiquetas || "").split(",").forEach(raw => {
+      const et = raw.trim(), k = norm(et);
+      if (!k || vistos.has(k)) return;
+      vistos.add(k);
+      (grupos[k] = grupos[k] || { etiqueta: et, juegos: [] }).juegos.push(j);
+    });
+  });
+  const top = Object.entries(grupos)
+    .sort((a, b) => b[1].juegos.length - a[1].juegos.length || a[0].localeCompare(b[0], "es"))
+    .slice(0, CONFIG.maxGeneros || 4);
+  if (!top.length) return; // sin etiquetas: se queda el texto fijo de CONFIG.portada.gustos
+  const cont = $("gustos"); cont.replaceChildren();
+  top.forEach(([k, g]) => {
+    const info = (CONFIG.generos || {})[k] || {};
+    const n = g.juegos.length;
+    const ej = g.juegos.slice(0, 3).map(x => x.titulo).join(", ");
+    const tarjeta = el("button", { class: "gusto", type: "button", title: "Ver estos juegos en la biblioteca" }, [
+      el("div", { class: "icono", text: info.icono || "🎮" }),
+      el("h3", { text: info.nombre || g.etiqueta }),
+      el("p", { class: "num", text: n + (n === 1 ? " juego" : " juegos") }),
+      el("p", { class: "ej", text: ej + (n > 3 ? "…" : "") }),
+      el("span", { class: "ver", text: "Ver en la biblioteca →" })
+    ]);
+    tarjeta.addEventListener("click", () => {
+      ["f-plataforma", "f-estado", "f-anio"].forEach(id => { $(id).value = ""; });
+      $("buscar").value = g.etiqueta;
+      filtrar();
+      location.hash = "#juegos";
+    });
+    cont.append(tarjeta);
+  });
+}
+
 /* --- Jugando ahora / Lo siguiente (salen solos de la columna "estado") --- */
 function pintarAhora() {
   const est = j => claseEstado(j.estado);
@@ -1037,6 +1099,7 @@ async function iniciar() {
   ["buscar", "f-plataforma", "f-estado", "f-anio", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
   filtrar();
   pintarAhora();
+  pintarGeneros();
 
   abrirDesdeHash();
   window.addEventListener("hashchange", abrirDesdeHash);
