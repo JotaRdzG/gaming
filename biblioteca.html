@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblioteca de juegos · JotaRdzG</title>
+<meta name="description" content="Todos los juegos que han pasado por el canal de JotaRdzG, con la lista de vídeos de cada uno.">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://jotardzg.github.io/gaming/biblioteca.html">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="JotaRdzG">
+<meta property="og:title" content="Biblioteca de juegos · JotaRdzG">
+<meta property="og:description" content="Todos los juegos que han pasado por el canal, con la lista de vídeos de cada uno.">
+<meta property="og:url" content="https://jotardzg.github.io/gaming/biblioteca.html">
+<meta property="og:image" content="https://jotardzg.github.io/gaming/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="tema-init.js?v=20261214"></script>
+<link rel="stylesheet" href="estilos.css?v=20261214">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" id="marca" href="index.html">JotaRdzG</a>
+    <a class="item" href="index.html">Inicio</a>
+    <a class="item" href="index.html#directo">Directo</a>
+    <a class="item activo" href="biblioteca.html" aria-current="page">Biblioteca</a>
+    <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="juegos">
+    <h1 class="pag">Biblioteca de juegos</h1>
+    <p class="sub">Pulsa un juego para ver sus vídeos.</p>
+    <div id="aviso-demo"></div>
+    <div class="stats" id="stats"></div>
+    <div class="filtros">
+      <input type="search" id="buscar" placeholder="Buscar juego…" aria-label="Buscar juego">
+      <select id="f-plataforma" aria-label="Plataforma"><option value="">Todas las plataformas</option></select>
+      <select id="f-estado" aria-label="Estado"><option value="">Todos los estados</option></select>
+      <select id="f-anio" aria-label="Año"><option value="">Todos los años</option></select>
+      <select id="orden" aria-label="Ordenar">
+        <option value="titulo">Ordenar: A-Z</option>
+        <option value="reciente">Ordenar: más recientes</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+</main>
+
+<footer>JotaRdzG</footer>
+
+<dialog id="detalle"><div class="dlg" id="detalle-contenido"></div></dialog>
+
+<script src="config.js?v=20261214"></script>
+<script src="comun.js?v=20261214"></script>
+<script src="biblioteca.js?v=20261214"></script>
+</body>
+</html>
