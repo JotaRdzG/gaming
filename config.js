@@ -8,7 +8,7 @@ const CONFIG = {
   // true: el reproductor de Twitch solo se carga cuando el visitante pulsa "Cargar el directo"
   // (no se contacta con Twitch ni se guardan sus cookies hasta entonces, pero no se detecta si estás offline).
   // false: se carga siempre y se muestra el banner OFFLINE automáticamente.
-  twitchAlPulsar: true,
+  twitchAlPulsar: false,
 
   // URL del CSV publicado de tu hoja de Google (ver instrucciones).
   // Si lo dejas vacío, se muestran juegos de ejemplo.
