@@ -273,10 +273,6 @@ async function iniciar() {
   asignarSlugs();
   pintarAhora();
   pintarGeneros();
-  if (juegos.length) {
-    pintarStats($("bib-stats"), "");
-    $("biblioteca").hidden = false;
-  }
 }
 
 if (!redirigido) iniciar();
