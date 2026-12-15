@@ -304,3 +304,6 @@
   }
   .previo h3 { margin: 0; font-size: clamp(1.2rem, 3.5vw, 1.8rem); }
   .previo p { margin: 0; color: #b8b8cc; max-width: 520px; font-size: .92rem; }
+
+  /* Clips: tarjetas que son botones */
+  button.nota { font: inherit; color: inherit; text-align: left; width: 100%; padding: 0; cursor: pointer; }

@@ -175,6 +175,19 @@ function pintarAhora() {
   }, 100);
 }
 
+/* --- Mejores clips: los 3 más vistos de los últimos 30 días (si no hay ninguno, los 3 más vistos) --- */
+async function cargarClipsInicio() {
+  const todos = await leerClips();
+  if (!todos.length) return;
+  const limite = Date.now() - 30 * 86400000;
+  let lista = todos.filter(c => c._f && c._f.getTime() >= limite);
+  if (!lista.length) lista = todos;
+  lista.sort((a, b) => b._v - a._v || ((b._f ? b._f.getTime() : 0) - (a._f ? a._f.getTime() : 0)));
+  lista.slice(0, 3).forEach(c => $("clips-lista").append(tarjetaClip(c)));
+  $("clips-home").hidden = false;
+  window.observarAnimaciones();
+}
+
 /* --- Novedades: cada vídeo nuevo de YouTube que añade n8n a la pestaña "noticias" --- */
 function idYoutube(url) {
   try {
@@ -188,17 +201,6 @@ function idYoutube(url) {
     }
   } catch (e) {}
   return "";
-}
-
-function fechaNoticia(f) {
-  f = (f || "").trim();
-  if (!f) return null;
-  let m = f.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
-  m = f.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
-  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
-  const d = new Date(f);
-  return isNaN(d) ? null : d;
 }
 
 function tarjetaNoticia(n, extra) {
@@ -268,6 +270,7 @@ async function cargarNoticias() {
 async function iniciar() {
   pintarPortada();
   cargarNoticias();
+  cargarClipsInicio();
 
   juegos = (await cargarJuegos()).lista;
   asignarSlugs();

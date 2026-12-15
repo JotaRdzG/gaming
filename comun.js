@@ -242,6 +242,18 @@ function urlPlaylist(s) {
   return "";
 }
 
+/* Acepta 2026-12-11, 2026-12-11T10:00:00Z y 11/12/2026 (formato de Google Sheets en español) */
+function fechaNoticia(f) {
+  f = (f || "").trim();
+  if (!f) return null;
+  let m = f.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  m = f.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  const d = new Date(f);
+  return isNaN(d) ? null : d;
+}
+
 /* Carga los juegos de la hoja (o los de ejemplo si no hay hoja configurada) */
 async function cargarJuegos() {
   if (!CONFIG.sheetCsvUrl) {

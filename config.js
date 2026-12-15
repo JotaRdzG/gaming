@@ -18,6 +18,10 @@ const CONFIG = {
   // Si lo dejas vacío, la sección no aparece.
   noticiasCsvUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vSG-KigbMP99PUSKyb8WUKf1OiT7IzujRoHco4NnTT8N5uNNYSleO009GmwnmLxID4h0WRNAxY4gtBu/pub?gid=1216525944&single=true&output=csv",
 
+  // Clips: CSV publicado de la pestaña "clips" de tu hoja (la rellena n8n con los mejores clips de Twitch).
+  // Si lo dejas vacío, la sección y la pestaña muestran que aún no hay clips.
+  clipsCsvUrl: "",
+
   // Texto de la portada (edítalo a tu gusto)
   portada: {
     lema: "Me paso los juegos, grito con los sustos y luego Fortnite me recuerda quién manda.",

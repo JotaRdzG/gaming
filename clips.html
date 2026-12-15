@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://player.twitch.tv https://embed.twitch.tv; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; frame-src https://*.twitch.tv https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<title>Clips · JotaRdzG</title>
+<meta name="description" content="Los mejores clips de los directos de JotaRdzG en Twitch.">
+<meta name="theme-color" content="#0a0f1e">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://jotardzg.github.io/gaming/clips.html">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_ES">
+<meta property="og:site_name" content="JotaRdzG">
+<meta property="og:title" content="Clips · JotaRdzG">
+<meta property="og:description" content="Los mejores clips de los directos de JotaRdzG en Twitch.">
+<meta property="og:url" content="https://jotardzg.github.io/gaming/clips.html">
+<meta property="og:image" content="https://jotardzg.github.io/gaming/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script src="tema-init.js?v=20261215"></script>
+<link rel="preload" href="fuentes/exo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css?v=20261215">
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" id="marca" href="index.html">JotaRdzG</a>
+    <a class="item" href="index.html">Inicio</a>
+    <a class="item" href="index.html#directo">Directo</a>
+    <a class="item" href="biblioteca.html">Biblioteca</a>
+    <a class="item activo" href="clips.html" aria-current="page">Clips</a>
+    <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <section id="clips">
+    <h1 class="pag">Clips</h1>
+    <p class="sub">Los mejores momentos de los directos. Pulsa uno para verlo aquí.</p>
+    <div class="filtros" id="clips-filtros">
+      <select id="c-periodo" aria-label="Periodo">
+        <option value="0">Todos</option>
+        <option value="7">Últimos 7 días</option>
+        <option value="30">Últimos 30 días</option>
+        <option value="365">Último año</option>
+      </select>
+      <select id="c-orden" aria-label="Ordenar">
+        <option value="vistas">Ordenar: más vistos</option>
+        <option value="reciente">Ordenar: más recientes</option>
+      </select>
+    </div>
+    <div class="vacio-lista" id="clips-vacio" hidden>Todavía no hay clips. Vuelve pronto.</div>
+    <div class="noticias-grid" id="grid-clips"></div>
+    <div class="row"><button class="btn sec" id="c-mas" type="button" hidden>Ver más</button></div>
+  </section>
+
+</main>
+
+<footer>JotaRdzG</footer>
+
+<dialog id="detalle"><div class="dlg" id="detalle-contenido"></div></dialog>
+
+<script src="config.js?v=20261215"></script>
+<script src="comun.js?v=20261215"></script>
+<script src="clips.js?v=20261215"></script>
+<script src="clips-pagina.js?v=20261215"></script>
+</body>
+</html>
