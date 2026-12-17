@@ -175,14 +175,12 @@ function pintarAhora() {
   }, 100);
 }
 
-/* --- Mejores clips: los 3 más vistos de los últimos 30 días (si no hay ninguno, los 3 más vistos) --- */
+/* --- Últimos clips: los 3 más recientes (a igualdad de fecha, el más visto) --- */
 async function cargarClipsInicio() {
-  const todos = await leerClips();
-  if (!todos.length) return;
-  const limite = Date.now() - 30 * 86400000;
-  let lista = todos.filter(c => c._f && c._f.getTime() >= limite);
-  if (!lista.length) lista = todos;
-  lista.sort((a, b) => b._v - a._v || ((b._f ? b._f.getTime() : 0) - (a._f ? a._f.getTime() : 0)));
+  const lista = await leerClips();
+  if (!lista.length) return;
+  const tiempo = c => (c._f ? c._f.getTime() : 0);
+  lista.sort((a, b) => tiempo(b) - tiempo(a) || b._v - a._v);
   lista.slice(0, 3).forEach(c => $("clips-lista").append(tarjetaClip(c)));
   $("clips-home").hidden = false;
   window.observarAnimaciones();
