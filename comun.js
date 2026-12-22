@@ -158,7 +158,7 @@ function crearTarjeta(j, alClic) {
     probar();
   } else cover.textContent = inicial;
   // Añadida la clase "animar"
-  return el("button", { class: "card animar", type: "button", onclick: () => alClic(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]);
+  return el("button", { class: "card animar", type: "button", "data-gc": "juego-" + (j._slug || slugify(j.titulo)), onclick: () => alClic(j) }, [el("h3", { text: j.titulo, title: j.titulo }), cover]);
 }
 
 /* --- Enlaces directos: cada juego tiene su propia dirección (#nombre-del-juego) --- */
@@ -178,7 +178,7 @@ function asignarSlugs() {
   });
 }
 
-function filaVideo(titulo, url) {
+function filaVideo(titulo, url, gc) {
   const cont = el("div");
   const src = embedSrc(url);
   const botones = el("div", { class: "row", style: "margin:0" });
@@ -188,7 +188,7 @@ function filaVideo(titulo, url) {
     let observerVideo = null;
 
     botones.append(el("button", {
-      class: "btn", type: "button", text: "▶ Ver aquí",
+      class: "btn", type: "button", text: "▶ Ver aquí", ...(gc ? { "data-gc": gc + "-ver" } : {}),
       onclick: (ev) => {
         // Si ya está abierto, lo cerramos
         if (abierto) { 
@@ -222,7 +222,7 @@ function filaVideo(titulo, url) {
     }));
   }
   
-  botones.append(el("a", { class: "btn sec", href: url, target: "_blank", rel: "noopener", text: "Abrir" }));
+  botones.append(el("a", { class: "btn sec", href: url, target: "_blank", rel: "noopener", text: "Abrir", ...(gc ? { "data-gc": gc + "-abrir" } : {}) }));
   cont.prepend(el("div", { class: "video-item" }, [el("span", { text: titulo }), botones]));
   return cont;
 }
@@ -278,3 +278,11 @@ const observer = new IntersectionObserver((entries) => {
 window.observarAnimaciones = () => {
   document.querySelectorAll('.animar:not(.visible)').forEach(el => observer.observe(el));
 };
+
+/* --- Estadísticas (GoatCounter, sin cookies): cuenta los clics en elementos con data-gc="nombre" --- */
+document.addEventListener("click", ev => {
+  const t = ev.target.closest && ev.target.closest("[data-gc]");
+  if (!t || !window.goatcounter || typeof goatcounter.count !== "function") return;
+  const n = t.getAttribute("data-gc");
+  goatcounter.count({ path: "clic/" + n, title: n, event: true });
+});

@@ -67,6 +67,16 @@ En `noticias` y `clips`, escribir `no` en `visible` oculta esa fila de la web.
 
 ---
 
+## Estadísticas
+
+La web usa **GoatCounter** (sin cookies ni datos personales) para saber cuánta gente la visita, desde qué país, desde qué enlace llega y qué páginas y botones se usan más.
+
+- **Visitas y origen:** panel de GoatCounter. Los enlaces de los avisos llevan `?ref=` (por ejemplo `?ref=x-clips`) para distinguir de dónde viene cada visita.
+- **Clics en botones:** cualquier elemento con `data-gc="nombre"` se cuenta como evento `clic/nombre` (redes, juegos, géneros, clips, playlists, menú...). Lo gestiona un único escuchador en `comun.js`.
+- **Excluir tus propias visitas:** abre una vez la web con `#toggle-goatcounter` en la dirección (por ejemplo `https://jotardzg.github.io/gaming/#toggle-goatcounter`) en cada navegador que uses.
+
+---
+
 ## Automatización (n8n)
 
 Los flujos viven fuera de este repositorio. Esto es lo que hacen:
@@ -119,6 +129,7 @@ GitHub Pages no permite configurar cabeceras HTTP, así que la web se protege de
 - **Política de contenido (CSP)** en cada página: solo se permiten scripts propios y los de Twitch, y se bloquea cualquier otro origen inesperado.
 - **Protección anti-clickjacking** (`tema-init.js`): la web no se muestra dentro de otras páginas.
 - **Sin formularios, cuentas ni cookies propias.**
+- **Estadísticas anónimas y sin cookies** con [GoatCounter](https://www.goatcounter.com): cuenta visitas, páginas, país y origen del tráfico, sin guardar datos personales. La política de contenido solo permite su script y su servidor.
 - **Tipografía alojada en el repositorio,** sin llamadas a Google Fonts.
 - **Enlaces externos seguros** y los datos de la hoja se tratan siempre como texto, nunca como código.
 - **Ningún secreto en el repositorio.**

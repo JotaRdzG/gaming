@@ -44,7 +44,7 @@ function tarjetaClip(c) {
     el("h3", { text: c.titulo }),
     (c.creador || "").trim() ? el("p", { text: "Clip de " + c.creador.trim() }) : ""
   ]);
-  return el("button", { class: "nota animar", type: "button", onclick: () => abrirClip(c) }, [mini, cuerpo]);
+  return el("button", { class: "nota animar", type: "button", "data-gc": "clip-abrir", onclick: () => abrirClip(c) }, [mini, cuerpo]);
 }
 
 /* El reproductor de Twitch solo se carga al abrir el clip */
@@ -61,7 +61,7 @@ function abrirClip(c) {
     allowfullscreen: "true", title: c.titulo
   }));
   cont.append(marco);
-  if (safeUrl(c.url)) cont.append(el("div", { class: "acciones" }, [el("a", { class: "btn sec", href: c.url, target: "_blank", rel: "noopener", text: "Abrir en Twitch" })]));
+  if (safeUrl(c.url)) cont.append(el("div", { class: "acciones" }, [el("a", { class: "btn sec", href: c.url, target: "_blank", rel: "noopener", text: "Abrir en Twitch", "data-gc": "clip-twitch" })]));
   dlg.showModal();
 }
 

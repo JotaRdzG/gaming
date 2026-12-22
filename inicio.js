@@ -16,7 +16,7 @@ const REDES = {
 };
 function botonRed(e, clase) {
   const r = REDES[e.red];
-  const attrs = { class: clase + (r ? " red" : ""), href: e.url, target: "_blank", rel: "noopener" };
+  const attrs = { class: clase + (r ? " red" : ""), href: e.url, target: "_blank", rel: "noopener", "data-gc": "red-" + (e.red || "enlace") };
   if (r) attrs.style = "--rc:" + r.color + ";--rt:" + r.texto;
   const a = el("a", attrs);
   if (r) {
@@ -90,8 +90,8 @@ function pintarPortada() {
   $("sobre").textContent = p.sobre;
 
   $("botones").append(
-    el("a", { class: "btn", href: "#directo", text: "Ver el directo" }),
-    el("a", { class: "btn sec", href: "biblioteca.html", text: "Biblioteca de juegos" })
+    el("a", { class: "btn", href: "#directo", text: "Ver el directo", "data-gc": "portada-directo" }),
+    el("a", { class: "btn sec", href: "biblioteca.html", text: "Biblioteca de juegos", "data-gc": "portada-biblioteca" })
   );
 
   p.gustos.forEach(g => {
@@ -136,7 +136,7 @@ function pintarGeneros() {
     const info = (CONFIG.generos || {})[k] || {};
     const n = g.juegos.length;
     const ej = g.juegos.slice(0, 3).map(x => x.titulo).join(", ");
-    const tarjeta = el("button", { class: "gusto", type: "button", title: "Ver estos juegos en la biblioteca" }, [
+    const tarjeta = el("button", { class: "gusto", type: "button", title: "Ver estos juegos en la biblioteca", "data-gc": "genero-" + slugify(k) }, [
       el("div", { class: "icono", text: info.icono || "🎮" }),
       el("h3", { text: info.nombre || g.etiqueta }),
       el("p", { class: "num", text: n + (n === 1 ? " juego" : " juegos") }),
@@ -164,7 +164,7 @@ function pintarAhora() {
   }
   if (sig.length) {
     sig.slice(0, 8).forEach(j => $("ahora-siguiente").append(
-      el("button", { class: "chip", type: "button", text: j.titulo, onclick: () => irAFicha(j) })));
+      el("button", { class: "chip", type: "button", text: j.titulo, "data-gc": "siguiente-" + (j._slug || ""), onclick: () => irAFicha(j) })));
     if (sig.length > 8) $("ahora-siguiente").append(el("span", { class: "mas", text: "y " + (sig.length - 8) + " más en la biblioteca" }));
     $("ahora-s").hidden = false;
   }
@@ -223,7 +223,7 @@ function tarjetaNoticia(n, extra) {
     (n.texto || "").trim() ? el("p", { text: n.texto.trim() }) : ""
   ]);
   // Añadida la clase "animar"
-  return el("a", { class: "nota animar" + (extra ? " extra" : ""), href: n.url, target: "_blank", rel: "noopener" },
+  return el("a", { class: "nota animar" + (extra ? " extra" : ""), href: n.url, target: "_blank", rel: "noopener", "data-gc": "novedad-youtube" },
     [el("div", { class: "mini" }, [img]), cuerpo]);
 }
 

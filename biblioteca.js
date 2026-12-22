@@ -92,7 +92,7 @@ function abrirDetalle(j) {
 
   const lista = urlPlaylist(j.playlist);
   c.append(el("h4", { text: "Vídeos" }));
-  if (lista) c.append(filaVideo("Todos los vídeos de " + j.titulo, lista));
+  if (lista) c.append(filaVideo("Todos los vídeos de " + j.titulo, lista, "playlist-" + (j._slug || "")));
   else c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
   try { history.replaceState(null, "", "#" + j._slug); } catch (e) {}
   dlg.showModal();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://player.twitch.tv https://embed.twitch.tv; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com; frame-src https://*.twitch.tv https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://player.twitch.tv https://embed.twitch.tv https://gc.zgo.at; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://docs.google.com https://*.googleusercontent.com https://jotardzg.goatcounter.com; frame-src https://*.twitch.tv https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests">
 <title>JotaRdzG</title>
 <meta name="description" content="Directos, partidas y biblioteca de juegos de JotaRdzG.">
 <meta name="theme-color" content="#0a0f1e">
@@ -20,9 +20,10 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<script src="tema-init.js?v=20261217"></script>
+<script src="tema-init.js?v=20261222"></script>
+<script data-goatcounter="https://jotardzg.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <link rel="preload" href="fuentes/exo-2-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilos.css?v=20261217">
+<link rel="stylesheet" href="estilos.css?v=20261222">
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -47,10 +48,10 @@
 <nav>
   <div class="wrap">
     <a class="brand" id="marca" href="index.html">JotaRdzG</a>
-    <a class="item activo" href="index.html" aria-current="page">Inicio</a>
-    <a class="item" href="index.html#directo">Directo</a>
-    <a class="item" href="biblioteca.html">Biblioteca</a>
-    <a class="item" href="clips.html">Clips</a>
+    <a class="item activo" data-gc="menu-inicio" href="index.html" aria-current="page">Inicio</a>
+    <a class="item" data-gc="menu-directo" href="index.html#directo">Directo</a>
+    <a class="item" data-gc="menu-biblioteca" href="biblioteca.html">Biblioteca</a>
+    <a class="item" data-gc="menu-clips" href="clips.html">Clips</a>
     <button class="tema" id="tema" type="button" aria-label="Cambiar entre modo claro y modo oscuro"></button>
   </div>
 </nav>
@@ -71,7 +72,7 @@
     <div id="clips-home" hidden>
       <h2 class="gustos-titulo">Últimos clips</h2>
       <div class="noticias-grid" id="clips-lista"></div>
-      <div class="row"><a class="btn sec" href="clips.html">Ver todos los clips</a></div>
+      <div class="row"><a class="btn sec" data-gc="inicio-ver-clips" href="clips.html">Ver todos los clips</a></div>
     </div>
 
     <div id="ahora-j" hidden>
@@ -102,8 +103,8 @@
         <h3>Ahora mismo no estoy en directo</h3>
         <p>Mientras vuelvo, echa un vistazo a mi biblioteca de juegos y a mis vídeos, o sígueme en Twitch para que te avise.</p>
         <div class="row">
-          <a class="btn" id="offline-twitch" href="#" target="_blank" rel="noopener">Seguirme en Twitch</a>
-          <a class="btn sec" href="biblioteca.html">Ver juegos y vídeos</a>
+          <a class="btn" id="offline-twitch" data-gc="offline-twitch" href="#" target="_blank" rel="noopener">Seguirme en Twitch</a>
+          <a class="btn sec" data-gc="offline-biblioteca" href="biblioteca.html">Ver juegos y vídeos</a>
         </div>
       </div>
     </div>
@@ -111,13 +112,13 @@
 
 </main>
 
-<footer>JotaRdzG</footer>
+<footer>JotaRdzG · Estadísticas anónimas y sin cookies (GoatCounter)</footer>
 
 <dialog id="detalle"><div class="dlg" id="detalle-contenido"></div></dialog>
 
-<script src="config.js?v=20261217"></script>
-<script src="comun.js?v=20261217"></script>
-<script src="clips.js?v=20261217"></script>
-<script src="inicio.js?v=20261217"></script>
+<script src="config.js?v=20261222"></script>
+<script src="comun.js?v=20261222"></script>
+<script src="clips.js?v=20261222"></script>
+<script src="inicio.js?v=20261222"></script>
 </body>
 </html>
