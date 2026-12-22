@@ -77,6 +77,8 @@ function pintarGrid(lista) {
 }
 
 function enlaceJuego(j) { return location.origin + location.pathname + "#" + j._slug; }
+function enlaceCompartir(j) { return location.origin + location.pathname + "?ref=compartir#" + j._slug; }
+const TITULO_PAGINA = document.title;
 function abrirDesdeHash() {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (e) {}
@@ -123,20 +125,38 @@ function abrirDetalle(j) {
 
   if ((j.resena || "").trim()) c.append(el("p", { class: "resena", text: j.resena.trim() }));
 
-  const copiar = el("button", { class: "btn sec", type: "button", text: "🔗 Copiar enlace" });
+  // Compartir: el enlace lleva ?ref=compartir para ver en las estadísticas qué visitas vienen de ahí
+  const url = enlaceCompartir(j);
+  const texto = j.titulo + " · biblioteca de JotaRdzG";
+  const acciones = el("div", { class: "acciones" });
+  if (navigator.share) {
+    acciones.append(el("button", {
+      class: "btn", type: "button", text: "📤 Compartir", "data-gc": "compartir-nativo-" + j._slug,
+      onclick: () => { navigator.share({ title: j.titulo, text: texto, url }).catch(() => {}); }
+    }));
+  }
+  const enlaceExterno = (txt, href, gc) => el("a", {
+    class: "btn sec", href, target: "_blank", rel: "noopener noreferrer", text: txt, "data-gc": gc + j._slug
+  });
+  acciones.append(
+    enlaceExterno("𝕏 Tuitear", "https://twitter.com/intent/tweet?text=" + encodeURIComponent(texto) + "&url=" + encodeURIComponent(url), "compartir-x-"),
+    enlaceExterno("WhatsApp", "https://wa.me/?text=" + encodeURIComponent(texto + " " + url), "compartir-whatsapp-")
+  );
+  const copiar = el("button", { class: "btn sec", type: "button", text: "🔗 Copiar enlace", "data-gc": "compartir-copiar-" + j._slug });
   copiar.addEventListener("click", async () => {
-    const url = enlaceJuego(j);
     try { await navigator.clipboard.writeText(url); copiar.textContent = "✔ Enlace copiado"; }
     catch (e) { window.prompt("Copia este enlace:", url); }
     setTimeout(() => { copiar.textContent = "🔗 Copiar enlace"; }, 2000);
   });
-  c.append(el("div", { class: "acciones" }, [copiar]));
+  acciones.append(copiar);
+  c.append(acciones);
 
   const lista = urlPlaylist(j.playlist);
   c.append(el("h4", { text: "Vídeos" }));
   if (lista) c.append(filaVideo("Todos los vídeos de " + j.titulo, lista, "playlist-" + (j._slug || "")));
   else c.append(el("div", { class: "meta", text: "Todavía no hay vídeos de este juego." }));
   try { history.replaceState(null, "", "#" + j._slug); } catch (e) {}
+  document.title = j.titulo + " · Biblioteca · JotaRdzG";
   dlg.showModal();
 }
 
@@ -170,6 +190,7 @@ $("detalle").addEventListener("click", (e) => { if (e.target === $("detalle")) $
 $("detalle").addEventListener("close", () => {
   if ($("detalle").open) return; // se está abriendo otro juego
   juegoAbierto = null;
+  document.title = TITULO_PAGINA;
   try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
 });
 
