@@ -14,23 +14,64 @@ function opcionesAnio() {
   if (!anios.length) $("f-anio").hidden = true;
 }
 
+// Sin mayúsculas ni tildes: "accion" encuentra "Acción"
+const norm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const etiquetasDe = g => String(g.etiquetas || "").split(",").map(t => t.trim()).filter(Boolean);
+const FILTROS = { buscar: "q", "f-plataforma": "plataforma", "f-estado": "estado", "f-etiqueta": "etiqueta", "f-anio": "anio", orden: "orden" };
+
+function opcionesEtiqueta() {
+  opciones($("f-etiqueta"), juegos.flatMap(etiquetasDe));
+  if ($("f-etiqueta").options.length < 2) $("f-etiqueta").hidden = true;
+}
+
+// Los filtros viven en la URL para poder compartir la búsqueda (se conservan ?ref= y demás)
+function guardarFiltrosEnUrl() {
+  try {
+    const p = new URLSearchParams(location.search);
+    Object.entries(FILTROS).forEach(([id, k]) => {
+      const v = $(id).value.trim();
+      if (v && !(id === "orden" && v === "titulo")) p.set(k, v); else p.delete(k);
+    });
+    const s = p.toString();
+    history.replaceState(null, "", location.pathname + (s ? "?" + s : "") + location.hash);
+  } catch (e) {}
+}
+
+function hayFiltros() {
+  return Object.keys(FILTROS).some(id => id !== "orden" && $(id).value.trim());
+}
+
 function filtrar() {
   pintarStats($("stats"), $("f-anio").value);
-  const q = $("buscar").value.trim().toLowerCase();
-  const pl = $("f-plataforma").value, es = $("f-estado").value, an = $("f-anio").value, ord = $("orden").value;
+  const q = norm($("buscar").value.trim());
+  const pl = $("f-plataforma").value, es = $("f-estado").value, et = $("f-etiqueta").value, an = $("f-anio").value, ord = $("orden").value;
   let lista = juegos.filter(g =>
-    (!q || (g.titulo + " " + (g.etiquetas || "")).toLowerCase().includes(q)) &&
-    (!pl || g.plataforma === pl) && (!es || g.estado === es) && (!an || anioDe(g) === an));
+    (!q || norm(g.titulo + " " + (g.etiquetas || "")).includes(q)) &&
+    (!pl || g.plataforma === pl) && (!es || g.estado === es) &&
+    (!et || etiquetasDe(g).includes(et)) && (!an || anioDe(g) === an));
   lista.sort((a, b) => {
     if (ord === "reciente") return (b.fecha || "").localeCompare(a.fecha || "");
     return a.titulo.localeCompare(b.titulo, "es");
   });
+  $("contador").textContent = hayFiltros()
+    ? lista.length + " de " + juegos.length + " juegos"
+    : juegos.length + " juegos";
+  $("limpiar").hidden = !hayFiltros();
+  guardarFiltrosEnUrl();
   pintarGrid(lista);
+}
+
+function limpiarFiltros() {
+  Object.keys(FILTROS).forEach(id => { $(id).value = id === "orden" ? "titulo" : ""; });
+  filtrar();
 }
 
 function pintarGrid(lista) {
   const g = $("grid"); g.replaceChildren();
-  if (!lista.length) { g.append(el("div", { class: "vacio-lista", text: "No hay juegos con esos filtros." })); return; }
+  if (!lista.length) {
+    g.append(el("div", { class: "vacio-lista", text: "No hay juegos con esos filtros." }));
+    return;
+  }
   lista.forEach(j => g.append(crearTarjeta(j, abrirDetalle)));
   window.observarAnimaciones(); // Activa las animaciones
 }
@@ -68,7 +109,8 @@ function abrirDetalle(j) {
         style: "margin-left:6px; font-size:0.8rem; padding: 2px 8px;",
         onclick: () => {
           $("detalle").close();
-          $("buscar").value = tag;
+          limpiarFiltros();
+          $("f-etiqueta").value = tag;
           filtrar();
           $("juegos").scrollIntoView(); // Baja a la lista filtrada
         }
@@ -106,11 +148,19 @@ async function iniciar() {
   opciones($("f-plataforma"), juegos.map(g => g.plataforma));
   opciones($("f-estado"), juegos.map(g => g.estado));
   opcionesAnio();
-  ["buscar", "f-plataforma", "f-estado", "f-anio", "orden"].forEach(id => $(id).addEventListener("input", filtrar));
+  opcionesEtiqueta();
+  Object.keys(FILTROS).forEach(id => $(id).addEventListener("input", filtrar));
+  $("limpiar").addEventListener("click", limpiarFiltros);
 
-  // Desde la portada se puede llegar filtrado: biblioteca.html?q=Terror
-  const q = new URLSearchParams(location.search).get("q");
-  if (q) $("buscar").value = q;
+  // Se puede llegar filtrado desde un enlace: biblioteca.html?q=Terror&plataforma=PC
+  const p = new URLSearchParams(location.search);
+  Object.entries(FILTROS).forEach(([id, k]) => {
+    const v = p.get(k);
+    if (!v) return;
+    const campo = $(id);
+    campo.value = v;
+    if (campo.tagName === "SELECT" && campo.value !== v) campo.value = ""; // valor que ya no existe
+  });
   filtrar();
 
   abrirDesdeHash();
