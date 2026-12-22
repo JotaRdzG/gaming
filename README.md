@@ -144,4 +144,4 @@ HTML, CSS y JavaScript puro · GitHub Pages · Google Sheets (CSV publicado) · 
 
 ## Licencias
 
-La tipografía **Exo 2** se distribuye bajo la licencia SIL Open Font License (ver `fuentes/LICENSE-Exo2.txt`). Las carátulas, los nombres y las marcas de los juegos pertenecen a sus respectivos propietarios y se usan solo para identificar los juegos del canal.
+El código de este repositorio se distribuye bajo la licencia **MIT** (ver `LICENSE`). La tipografía **Exo 2** se distribuye bajo la licencia SIL Open Font License (ver `fuentes/LICENSE-Exo2.txt`). Las carátulas, los nombres y las marcas de los juegos pertenecen a sus respectivos propietarios y se usan solo para identificar los juegos del canal.
