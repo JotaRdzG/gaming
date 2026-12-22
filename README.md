@@ -13,8 +13,8 @@ Es una web estática, gratuita y sin servidor propio: se publica con **GitHub Pa
 | Página | Qué contiene |
 |---|---|
 | **Inicio** (`index.html`) | Presentación del canal, **Novedades** (los vídeos de los últimos 7 días), **Últimos clips**, **Jugando ahora**, **Lo siguiente**, **Lo que más juego** y el **directo de Twitch** (con aviso de OFFLINE). |
-| **Biblioteca** (`biblioteca.html`) | Todos los juegos del canal con carátula. Buscador sin tildes ni mayúsculas, filtros por plataforma, estado, etiqueta y año, contador de resultados, orden y una ficha por juego con su lista de vídeos y botones para compartirla (𝕏, WhatsApp, copiar enlace o el menú nativo del móvil). Los filtros quedan en la URL, así que una búsqueda se puede compartir (`biblioteca.html?etiqueta=Aventura&estado=Terminado`). |
-| **Clips** (`clips.html`) | Clips de Twitch con filtro por periodo (7 días, 30 días, año) y orden por más vistos o más recientes. Cada clip se ve en una ventana sin salir de la web. |
+| **Biblioteca** (`biblioteca.html`) | Todos los juegos del canal con carátula. Buscador sin tildes ni mayúsculas, filtros por plataforma, estado, etiqueta y año, contador de resultados, un panel plegable de estadísticas (juegos por estado, plataforma, género y año), orden y una ficha por juego con su lista de vídeos y botones para compartirla (𝕏, WhatsApp, copiar enlace o el menú nativo del móvil). Los filtros quedan en la URL, así que una búsqueda se puede compartir (`biblioteca.html?etiqueta=Aventura&estado=Terminado`). |
+| **Clips** (`clips.html`) | Clips de Twitch con filtro por periodo (7 días, 30 días, año) y orden por más vistos o más recientes. Cada clip se ve en una ventana sin salir de la web. Arriba muestra el total de clips, las vistas acumuladas y las del clip más visto. |
 
 Detalles que conviene conocer:
 

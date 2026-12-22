@@ -41,6 +41,35 @@ function hayFiltros() {
   return Object.keys(FILTROS).some(id => id !== "orden" && $(id).value.trim());
 }
 
+/* Gráficos de barras sencillos (solo HTML y CSS) con el recuento de juegos por plataforma, año, género y estado */
+function contar(valores) {
+  const c = {};
+  valores.filter(Boolean).forEach(v => { c[v] = (c[v] || 0) + 1; });
+  return Object.entries(c);
+}
+function pintarBarras(destino, titulo, pares, max) {
+  if (!pares.length) return;
+  const ordenados = pares.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).slice(0, max);
+  const tope = ordenados[0][1];
+  const caja = el("div", { class: "grafico" }, [el("h4", { text: titulo })]);
+  ordenados.forEach(([nombre, n]) => {
+    caja.append(el("div", { class: "barra" }, [
+      el("span", { class: "barra-nombre", text: nombre }),
+      el("span", { class: "barra-pista" }, [el("span", { class: "barra-valor", style: "width:" + Math.max(4, Math.round(n / tope * 100)) + "%" })]),
+      el("span", { class: "barra-n", text: String(n) })
+    ]));
+  });
+  destino.append(caja);
+}
+function pintarGraficos() {
+  const d = $("graficos-grid"); d.replaceChildren();
+  pintarBarras(d, "Por estado", contar(juegos.map(g => g.estado)), 6);
+  pintarBarras(d, "Por plataforma", contar(juegos.map(g => g.plataforma)), 8);
+  pintarBarras(d, "Géneros más jugados", contar(juegos.flatMap(etiquetasDe)), 8);
+  pintarBarras(d, "Juegos por año", contar(juegos.map(anioDe)), 8);
+  if (!d.children.length) $("graficos").hidden = true;
+}
+
 function filtrar() {
   pintarStats($("stats"), $("f-anio").value);
   const q = norm($("buscar").value.trim());
@@ -169,6 +198,7 @@ async function iniciar() {
   opciones($("f-estado"), juegos.map(g => g.estado));
   opcionesAnio();
   opcionesEtiqueta();
+  pintarGraficos();
   Object.keys(FILTROS).forEach(id => $(id).addEventListener("input", filtrar));
   $("limpiar").addEventListener("click", limpiarFiltros);
 

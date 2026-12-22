@@ -17,9 +17,20 @@ function pintarClips() {
   window.observarAnimaciones();
 }
 
+function pintarStatsClips() {
+  const total = todosClips.reduce((s, c) => s + (c._v || 0), 0);
+  const top = todosClips.reduce((m, c) => (!m || c._v > m._v ? c : m), null);
+  const nf = new Intl.NumberFormat("es-ES");
+  const datos = [[todosClips.length, "Clips"], [nf.format(total), "Vistas en total"]];
+  if (top && top._v > 0) datos.push([nf.format(top._v), "Clip más visto"]);
+  const s = $("clips-stats"); s.replaceChildren();
+  datos.forEach(([n, t]) => s.append(el("div", { class: "stat" }, [el("b", { text: String(n) }), el("span", { text: t })])));
+}
+
 async function iniciar() {
   todosClips = await leerClips();
   if (!todosClips.length) { $("clips-vacio").hidden = false; $("clips-filtros").hidden = true; return; }
+  pintarStatsClips();
   ["c-periodo", "c-orden"].forEach(id => $(id).addEventListener("input", () => { mostrados = POR_PAGINA; pintarClips(); }));
   $("c-mas").addEventListener("click", () => { mostrados += POR_PAGINA; pintarClips(); });
   pintarClips();
