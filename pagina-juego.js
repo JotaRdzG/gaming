@@ -10,6 +10,6 @@ document.addEventListener("click", ev => {
 (function () {
   if (!document.currentScript) return;
   var s = document.createElement("script");
-  s.src = new URL("pie.js?v=20261230", document.currentScript.src).href;
+  s.src = new URL("pie.js?v=20261231", document.currentScript.src).href;
   document.body.appendChild(s);
 })();
