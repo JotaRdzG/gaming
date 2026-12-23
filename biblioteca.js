@@ -106,7 +106,8 @@ function pintarGrid(lista) {
 }
 
 function enlaceJuego(j) { return location.origin + location.pathname + "#" + j._slug; }
-function enlaceCompartir(j) { return location.origin + location.pathname + "?ref=compartir#" + j._slug; }
+// Se comparte la página estática del juego: así X, Discord y Google ven su título e imagen
+function enlaceCompartir(j) { return location.origin + location.pathname.replace(/[^/]*$/, "") + "juego/" + j._slug + ".html?ref=compartir"; }
 const TITULO_PAGINA = document.title;
 function abrirDesdeHash() {
   let h = location.hash.slice(1);

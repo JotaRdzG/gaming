@@ -73,6 +73,7 @@
     /* El menú pasa a dos filas: marca y botón de tema arriba, enlaces debajo */
     nav .wrap { height: auto; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; padding-bottom: 8px; overflow: visible; }
     nav .brand { order: 1; flex: 1 1 calc(100% - 60px); }
+    nav .brand.solo { flex-basis: 100%; } /* páginas sin botón de tema */
     .tema { order: 2; margin-left: 0; padding: 8px 11px; }
     .tema .tx { display: none; }
     nav a.item { order: 3; padding: 4px 0; }
@@ -217,6 +218,10 @@
   }
   .cover .fondo.listo { opacity: 1; }
   .cover img { position: relative; width: 100%; height: 100%; object-fit: contain; display: block; }
+  .ficha-pagina { max-width: 640px; margin: 28px auto 48px; }
+  .ficha-pagina .cover { margin-bottom: 18px; }
+  .ficha-pagina .meta { margin-bottom: 10px; }
+  .ficha-pagina .acciones { margin-top: 16px; }
   [hidden] { display: none !important; }
   .graficos { margin-bottom: 20px; background: var(--panel); border-radius: var(--radius); padding: 4px 16px; }
   .graficos summary { cursor: pointer; padding: 12px 0; font-weight: 600; color: var(--muted); }
