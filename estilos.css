@@ -269,6 +269,16 @@
     padding: 30px 0 50px; color: var(--muted); text-align: center;
     font-size: .95rem; font-weight: 700; letter-spacing: .04em;
   }
+  footer.pie { padding: 40px 0 34px; margin-top: 30px; border-top: 1px solid var(--panel-2); text-align: left; letter-spacing: 0; font-weight: 400; }
+  .pie-cols { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; }
+  .pie-marca strong { color: var(--text); font-size: 1.1rem; letter-spacing: .04em; }
+  .pie-marca p { margin: 8px 0 0; max-width: 34ch; line-height: 1.5; }
+  .pie-col { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .pie h2 { margin: 0 0 4px; padding: 0; border: 0; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text); }
+  .pie a { color: var(--muted); text-decoration: none; }
+  .pie a:hover, .pie a:focus-visible { color: var(--amber); text-decoration: underline; }
+  .pie-bajo { margin: 28px 0 0; padding-top: 18px; border-top: 1px solid var(--panel-2); font-size: .85rem; line-height: 1.7; }
+  @media (max-width: 640px) { .pie-cols { grid-template-columns: 1fr 1fr; } .pie-marca { grid-column: 1 / -1; } }
 
   /* ===== Módulo 1: secciones nuevas ===== */
   [hidden] { display: none !important; }

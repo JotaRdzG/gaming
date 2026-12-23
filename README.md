@@ -106,6 +106,7 @@ estilos.css        Todo el diseño
 fuentes/           Tipografía Exo 2 alojada en el propio repositorio, con su licencia
 img/               Carátulas manuales
 juego/             Una página por juego (las genera n8n; no editar a mano)
+pie.js            Pie de página común a todas las páginas (enlaces, redes, aviso de estadísticas)
 pagina-juego.js · redirige-404.js · 404.html   Clics en esas páginas y redirección de las que aún no existen
 robots.txt · sitemap.xml (lo genera n8n) · favicon.svg · og-image.png   Buscadores y vista previa al compartir
 SECURITY.md        Política de seguridad

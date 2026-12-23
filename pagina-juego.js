@@ -5,3 +5,11 @@ document.addEventListener("click", ev => {
   const n = t.getAttribute("data-gc");
   goatcounter.count({ path: "clic/" + n, title: n, event: true });
 });
+
+// Pie de página común (mismo fichero que usan las demás páginas)
+(function () {
+  if (!document.currentScript) return;
+  var s = document.createElement("script");
+  s.src = new URL("pie.js?v=20261230", document.currentScript.src).href;
+  document.body.appendChild(s);
+})();
