@@ -20,7 +20,7 @@ Detalles que conviene conocer:
 
 - **Enlace directo a cada juego:** `biblioteca.html#slug`, por ejemplo `#god-of-war`. Se usa en tuits, descripciones de YouTube y avisos de Discord.
 - **"Lo que más juego" se calcula solo:** cuenta las etiquetas de la hoja y muestra los 4 géneros con más juegos. Cada tarjeta lleva a la biblioteca ya filtrada (`biblioteca.html?q=terror`).
-- **Novedades:** muestra todos los vídeos de los últimos 7 días (si no hay ninguno, el último). El resto queda tras "Ver anteriores".
+- **Novedades:** muestra solo los vídeos de los últimos 7 días. Si no hay ninguno, la sección desaparece (los vídeos antiguos siguen en la hoja y en cada juego de la biblioteca).
 - **Tema claro y oscuro,** con botón para cambiar y recuerdo de la elección.
 - **Carátulas automáticas:** primero la imagen manual de la hoja; si no hay, la de Steam; si tampoco, la inicial del juego.
 

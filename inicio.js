@@ -248,19 +248,11 @@ async function cargarNoticias() {
   }
   // -----------------------------------------------------------
 
-  // Visibles: los vídeos de los últimos 7 días (si no hay ninguno, el más reciente). El resto, en "Ver anteriores".
-  const lista = items.slice(0, 12);
+  // Solo se muestran los vídeos de los últimos 7 días. Si no hay ninguno, la sección no aparece.
   const reciente = n => n._f && (Date.now() - n._f.getTime()) / 86400000 <= 7;
-  let visibles = lista.filter(reciente).length || 1;
-  lista.forEach((n, i) => $("noticias-lista").append(tarjetaNoticia(n, i >= visibles)));
-  if (lista.length > visibles) {
-    const b = $("noticias-mas");
-    b.hidden = false;
-    b.addEventListener("click", () => {
-      const abierto = $("noticias-lista").classList.toggle("mostrando-todo");
-      b.textContent = abierto ? "Ver menos" : "Ver anteriores";
-    });
-  }
+  const lista = items.filter(reciente).slice(0, 12);
+  if (!lista.length) return;
+  lista.forEach(n => $("noticias-lista").append(tarjetaNoticia(n, false)));
   $("noticias").hidden = false;
   window.observarAnimaciones(); // Activa las animaciones
 }
