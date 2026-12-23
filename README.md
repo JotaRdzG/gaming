@@ -83,6 +83,7 @@ Los flujos viven fuera de este repositorio. Esto es lo que hacen:
 
 - **Vídeos de YouTube:** cada hora comprueba si hay un vídeo nuevo (ignora los directos), lo añade a `noticias` y lo anuncia en X y Discord con el enlace a la ficha del juego.
 - **Clips de Twitch:** cada día lee los clips recientes, actualiza la pestaña `clips` y encola un tuit por cada clip nuevo (máximo 3 por ejecución, solo clips de las últimas 48 horas).
+- **Páginas por juego:** cada hora genera `juego/<juego>.html` para cada fila de la hoja y actualiza `sitemap.xml`, y lo sube a este repositorio con la API de GitHub (solo si algo ha cambiado). Esas páginas llevan su propio título, descripción e imagen, así que cada enlace compartido en X o Discord se ve con su carátula y Google puede indexarlo. **No se editan a mano:** se vuelven a escribir en cada cambio de la hoja.
 - **Avisos de juegos** *(en preparación)*: detectará en la hoja un juego nuevo o un cambio de estado (empieza a jugarlo, lo termina) y lo anunciará.
 - **Publicaciones a medida:** un flujo para publicar en X y Discord con hora programada.
 
@@ -104,7 +105,9 @@ tema-init.js       Aplica el tema antes de pintar y bloquea que la web se cargue
 estilos.css        Todo el diseño
 fuentes/           Tipografía Exo 2 alojada en el propio repositorio, con su licencia
 img/               Carátulas manuales
-robots.txt · sitemap.xml · favicon.svg · og-image.png   Buscadores y vista previa al compartir
+juego/             Una página por juego (las genera n8n; no editar a mano)
+pagina-juego.js · redirige-404.js · 404.html   Clics en esas páginas y redirección de las que aún no existen
+robots.txt · sitemap.xml (lo genera n8n) · favicon.svg · og-image.png   Buscadores y vista previa al compartir
 SECURITY.md        Política de seguridad
 ```
 
