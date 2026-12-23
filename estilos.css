@@ -69,6 +69,15 @@
     background: var(--panel-2); color: var(--text); border: 0;
     border-radius: 999px; padding: 8px 14px; font-size: .85rem; font-weight: 600;
   }
+  @media (max-width: 560px) {
+    /* El menú pasa a dos filas: marca y botón de tema arriba, enlaces debajo */
+    nav .wrap { height: auto; flex-wrap: wrap; gap: 4px 16px; padding-top: 8px; padding-bottom: 8px; overflow: visible; }
+    nav .brand { order: 1; flex: 1 1 calc(100% - 60px); }
+    .tema { order: 2; margin-left: 0; padding: 8px 11px; }
+    .tema .tx { display: none; }
+    nav a.item { order: 3; padding: 4px 0; }
+    section { scroll-margin-top: 96px; }
+  }
   .tema:hover { filter: brightness(1.08); }
 
   section { padding: 40px 0; scroll-margin-top: 56px; }

@@ -46,7 +46,11 @@ function urlPortada(j) {
 /* --- Tema claro / oscuro --- */
 function aplicarTema(t, guardar) {
   document.documentElement.setAttribute("data-theme", t);
-  $("tema").textContent = t === "dark" ? "☀️ Modo claro" : "🌙 Modo oscuro";
+  // El texto se oculta en pantallas estrechas (solo queda el icono) para que el botón no se salga del menú
+  $("tema").replaceChildren(
+    el("span", { "aria-hidden": "true", text: t === "dark" ? "☀️" : "🌙" }),
+    el("span", { class: "tx", text: t === "dark" ? " Modo claro" : " Modo oscuro" })
+  );
   if (guardar) { try { localStorage.setItem("tema", t); } catch (e) {} }
 }
 $("tema").addEventListener("click", () => {
